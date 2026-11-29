@@ -646,6 +646,15 @@ fun SosActiveScreen(
                         }
                     }
 
+                    // Bystander Guided CPR launcher
+                    androidx.compose.material3.Button(
+                        onClick = { context.startActivity(com.dataveda.crashguard.ui.cpr.CprGuideActivity.intent(context)) },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = EmergencyRed),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("NOT BREATHING? START GUIDED CPR", fontWeight = FontWeight.ExtraBold)
+                    }
+
                     // 4-Panel Visual Cartoon First-Aid Guide for Panicked Bystanders
                     Text(
                         text = "VISUAL FIRST-AID GUIDE (DO'S & DON'TS)",

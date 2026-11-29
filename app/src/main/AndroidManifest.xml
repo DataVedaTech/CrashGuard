@@ -67,6 +67,12 @@
         </activity>
 
         <activity
+            android:name=".ui.cpr.CprGuideActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <activity
             android:name=".ui.crash.CrashAlertActivity"
             android:exported="false"
             android:excludeFromRecents="true"

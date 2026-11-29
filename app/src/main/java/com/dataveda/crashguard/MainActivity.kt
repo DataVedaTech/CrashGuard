@@ -22,6 +22,7 @@ import com.dataveda.crashguard.core.sensors.SimulationLevel
 import com.dataveda.crashguard.domain.models.UserResponse
 import com.dataveda.crashguard.ui.CrashGuardViewModel
 import com.dataveda.crashguard.ui.contacts.ContactsScreen
+import com.dataveda.crashguard.ui.cpr.CprGuideScreen
 import com.dataveda.crashguard.ui.history.HistoryScreen
 import com.dataveda.crashguard.ui.history.IncidentDetailScreen
 import com.dataveda.crashguard.ui.home.HomeScreen
@@ -97,6 +98,7 @@ private object Routes {
     const val HISTORY = "history"
     const val INCIDENT = "incident/{id}"
     const val PRIVACY = "privacy"
+    const val CPR = "cpr"
 }
 
 @Composable
@@ -146,7 +148,11 @@ private fun CrashGuardNavApp(
                 onOpenProfile = { navController.navigate(Routes.PROFILE) },
                 onOpenHistory = { navController.navigate(Routes.HISTORY) },
                 onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                onOpenCpr = { navController.navigate(Routes.CPR) },
             )
+        }
+        composable(Routes.CPR) {
+            CprGuideScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.CONTACTS) {
             ContactsScreen(vm = vm, onBack = { navController.popBackStack() })
