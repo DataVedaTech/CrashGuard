@@ -122,6 +122,13 @@
     <string name="sos_subtitle_shared">Location shared with emergency contacts.</string>
     <string name="sos_subtitle_no_contacts">No emergency contacts configured — call 108 (Ambulance) or 100 (Police) below.</string>
     <string name="sos_call_112">CALL 108 AMBULANCE</string>
+    <string name="sos_call_national_112">CALL 112</string>
+    <string name="sos_call_national_112_sub">NATIONAL EMERGENCY</string>
+    <string name="sos_bystander_help_button">if you want to help the victim please press this button for further instructions</string>
+    <string name="bystander_guide_title">Bystander First-Aid Guide</string>
+    <string name="bystander_guide_subtitle">Works offline. The SOS stays active while you read this.</string>
+    <string name="bystander_guide_back">Back to SOS</string>
+    <string name="bystander_guide_sos_active">SOS is still active. Alerts and live location continue.</string>
     <string name="sos_autocall_banner">Calling 108 Ambulance automatically in %1$ds…</string>
     <string name="sos_cancel_autocall">Cancel auto-call</string>
     <string name="sos_sharing_active">Live location sharing active (updates every 20s)</string>
