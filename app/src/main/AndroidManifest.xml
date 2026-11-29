@@ -69,6 +69,8 @@
         <activity
             android:name=".ui.cpr.CprGuideActivity"
             android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.dataveda.crashguard.emergency"
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
 

@@ -1152,6 +1152,16 @@ private fun BystanderGuideScreen(
                         modifier = Modifier.padding(12.dp),
                     )
                 }
+                // Guided CPR opens in the emergency task, so closing it returns here (also over the lock screen).
+                val ctx = LocalContext.current
+                Button(
+                    onClick = { ctx.startActivity(com.dataveda.crashguard.ui.cpr.CprGuideActivity.intent(ctx)) },
+                    colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed, contentColor = Color.White),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    Text("NOT BREATHING? START GUIDED CPR", fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                }
                 BystanderFirstAidSteps()
             }
             Column(
