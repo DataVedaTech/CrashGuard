@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Emergency
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
@@ -133,6 +134,7 @@ fun HomeScreen(
     onOpenProfile: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenCpr: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsState()
@@ -624,6 +626,17 @@ fun HomeScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text("Call 108", color = EmergencyRed, fontWeight = FontWeight.ExtraBold)
                             }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onOpenCpr,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.5.dp, EmergencyRed),
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                        ) {
+                            Icon(Icons.Default.Favorite, contentDescription = null, tint = EmergencyRed, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Bystander Guided CPR", color = EmergencyRed, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
