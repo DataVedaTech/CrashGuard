@@ -46,9 +46,9 @@
     <string name="perm_activity_why">वाहनात बसणे आणि उतरणे आपोआप ओळखण्यासाठी.</string>
     <string name="perm_activity_limit">याशिवाय मॅन्युअल ड्रायव्हिंग मोड वापरा.</string>
 
-    <string name="perm_sms">आपत्कालीन SMS आपोआप पाठवा</string>
-    <string name="perm_sms_why">प्रतिसाद न मिळाल्यास आपत्कालीन संपर्कांना आपोआप SMS पाठवण्यासाठी.</string>
-    <string name="perm_sms_limit">याशिवाय SMS अॅपमध्ये संदेश तयार उघडेल.</string>
+    <string name="perm_sms">SMS पाठवा (पर्यायी)</string>
+    <string name="perm_sms_why">आपत्कालीन अलर्ट आणि Google Maps लिंकसह SMS अॅप तयार उघडते.</string>
+    <string name="perm_sms_limit">SMS अॅपमध्ये कोणीतरी Send दाबावे लागेल. तुम्ही प्रतिसाद देऊ शकला नाहीत तर SMS आपोआप जाणार नाही.</string>
 
     <string name="perm_call">थेट आपत्कालीन कॉल (पर्यायी)</string>
     <string name="perm_call_why">काउंटडाउननंतर 112 वर आपोआप कॉल करण्यासाठी.</string>

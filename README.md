@@ -32,7 +32,7 @@
 
 ### 4. Emergency SOS Escalation & Live Location Sharing
 - **Multipart Emergency SMS**: Dispatches GPS coordinates, Google Maps link, timestamp, battery %, optional consented medical info, and emergency notes to up to 5 trusted contacts.
-- **Automatic SMS with 3x Retry & Fallback**: With the SMS permission granted, alerts are sent automatically in the background via `SmsManager`, each delivery is marked SENT/FAILED from the radio result, and failures are retried up to 3 times via `WorkManager` (`AlertRetryWorker`). Without the permission, the SMS app opens pre-filled and deliveries show `MANUAL_REQUIRED` (someone must press Send).
+- **SMS via your SMS app**: Alerts open pre-filled in the default SMS app (`ACTION_SENDTO`), so someone must press Send. `SEND_SMS` is deliberately not used because Play Protect blocks sideloaded installs that request it. Deliveries show `MANUAL_REQUIRED` until sent by hand.
 - **Live Location Updates**: Sends updated GPS coordinates every 20 seconds for 15 minutes (`IncidentService`), with a one-tap **Extend +15 min** control.
 - **112 Emergency Helpline**: Prominent one-tap **CALL 112** button and optional 10-second auto-dial countdown.
 

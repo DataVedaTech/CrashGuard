@@ -50,9 +50,9 @@
     <string name="perm_activity_why">Detects when you enter or exit a moving vehicle so protection starts and stops automatically.</string>
     <string name="perm_activity_limit">Without activity recognition, use Manual Driving Mode to start trip protection.</string>
 
-    <string name="perm_sms">Send emergency SMS automatically</string>
-    <string name="perm_sms_why">Automatically sends emergency SMS alerts with your Google Maps link when you do not respond.</string>
-    <string name="perm_sms_limit">Without SMS permission, alerts only open in your SMS app and someone must press Send. If you are unconscious, no SMS goes out.</string>
+    <string name="perm_sms">Emergency SMS (Optional)</string>
+    <string name="perm_sms_why">Opens your SMS app with the emergency alert and Google Maps link ready to send.</string>
+    <string name="perm_sms_limit">Someone must press Send in the SMS app. If you cannot respond, the SMS is not sent automatically.</string>
 
     <string name="perm_call">Direct Emergency Call (Optional)</string>
     <string name="perm_call_why">Places an automated call to 112 after the post-crash countdown if enabled.</string>
