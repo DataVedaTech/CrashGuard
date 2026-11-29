@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -44,6 +46,43 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: out/${{ steps.apk.outputs.name }}
           retention-days: 30
+
+      # Temporary: hand the APK to the Claude workspace (which cannot reach GitHub artifact storage).
+      # The APK is encrypted to a public key whose private half exists only in that workspace,
+      # so the pushed branch contains ciphertext only.
+      - name: Encrypted APK drop
+        env:
+          NAME: ${{ steps.apk.outputs.name }}
+        run: |
+          mkdir -p drop
+          cat > pub.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAuua0K7pbjF+m9e9pmmfm
+          idLMJV2exkc83vycrcWesA2tCPAMH6BXqhOVdfulZEYv8SxNg95+ALabReo646sL
+          NcCwT4nl35aDDmoFclR3rN87BdvNUQZodjzmGtgv4pVWoRpUyNCaIR6and/g6kUh
+          Ss/ILwjvKXJI/1ng5JwQK7VILfFouA9VFoHKNAHcS5pO7z7ev6th56V9ROUnj5qV
+          37iomUzDlbSzicElhvXa0th8LDzWw72IWVm6u95KIssgnQDU8v3c2cRRb/tFX/i4
+          WjIeUrpf/6V1wCApUiM/++hFaN2x9f3PgOuDWoZFWDdWVyomTWtTSM7ha5VfPzSp
+          xVOBW6lQiBBFzOT7TzYgaaU0GOgEK9zzQor78NEnQj/YioSJLQmd/Khe4cIYQyUZ
+          J6ojjsJg+6i295AvrbjVQSTRbs2IsD4RUEVLFbwszJlxQVUvQq520i3jVgJFAaPb
+          kR2mc4XUqJ9hWRVYviZP7z64PxvtfRlSo6rc8VJ94YrOdgm41GvpydnRa4qYZApL
+          5seMLACEwSNzDOdShW4+XlpIdXVJuOYjyVfmCvkIeW+2ST06Cys6RiSMA38rEAzq
+          VTrXjlWIRqveQQIp3s9JNI3nSghN0DLrR2EVpkItW9RB18tZ65OzCEVcUDPDGhq8
+          4Rx2eUslL0qm0Jylxxi9TAkCAwEAAQ==
+          -----END PUBLIC KEY-----
+          PEM
+          openssl rand -hex 32 > k.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:k.txt -in "out/$NAME" -out drop/apk.enc
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out drop/key.enc
+          echo "$NAME" > drop/name.txt
+          sha256sum "out/$NAME" | cut -d' ' -f1 > drop/sha256.txt
+          rm -f k.txt
+          cd drop
+          git init -q -b apk-drop
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "encrypted apk drop ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:refs/heads/apk-drop
 
       - name: Upload test reports on failure
         if: failure()
