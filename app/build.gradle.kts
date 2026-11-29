@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -21,12 +23,22 @@ android {
 
     signingConfigs {
         create("release") {
+            // Signing secrets are NOT stored in git. Put them in the project's local.properties
+            // (git-ignored) or in environment variables:
+            //   RAKSHA_STORE_PASSWORD=...   RAKSHA_KEY_ALIAS=rakshakavach   RAKSHA_KEY_PASSWORD=...
             val ksFile = file("rakshakavach-release.jks")
-            if (ksFile.exists()) {
+            val localProps = Properties().apply {
+                val f = rootProject.file("local.properties")
+                if (f.exists()) f.inputStream().use { load(it) }
+            }
+            fun secret(name: String): String? = System.getenv(name) ?: localProps.getProperty(name)
+            val storePass = secret("RAKSHA_STORE_PASSWORD")
+            val keyPass = secret("RAKSHA_KEY_PASSWORD") ?: storePass
+            if (ksFile.exists() && storePass != null) {
                 storeFile = ksFile
-                storePassword = "RakshaKavach2026!Safe"
-                keyAlias = "rakshakavach"
-                keyPassword = "RakshaKavach2026!Safe"
+                storePassword = storePass
+                keyAlias = secret("RAKSHA_KEY_ALIAS") ?: "rakshakavach"
+                keyPassword = keyPass
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
