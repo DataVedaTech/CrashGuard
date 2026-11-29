@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,7 +90,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -188,8 +191,16 @@ fun HomeScreen(
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.MedicalInformation, contentDescription = null, tint = EmergencyRed)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(
+                            painter = painterResource(id = R.drawable.app_logo),
+                            contentDescription = "RakshaKavach Logo",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                        )
                         Text(
                             text = "Mandatory Emergency & Insurance Setup",
                             style = MaterialTheme.typography.titleLarge,
@@ -370,16 +381,16 @@ fun HomeScreen(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(48.dp)
+                                            .size(52.dp)
                                             .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.18f)),
+                                            .background(Color.White),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Icon(
-                                            Icons.Default.Shield,
-                                            contentDescription = null,
-                                            tint = Color(0xFF5EEAD4),
-                                            modifier = Modifier.size(26.dp),
+                                        Image(
+                                            painter = painterResource(id = R.drawable.app_logo),
+                                            contentDescription = "RakshaKavach Logo",
+                                            contentScale = ContentScale.Fit,
+                                            modifier = Modifier.size(46.dp),
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
@@ -639,6 +650,15 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.app_logo),
+                                contentDescription = "RakshaKavach Logo",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White),
+                            )
                             Text(
                                 stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,

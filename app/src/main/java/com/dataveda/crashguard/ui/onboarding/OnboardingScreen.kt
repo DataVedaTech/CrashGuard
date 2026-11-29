@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +57,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -141,19 +144,18 @@ fun OnboardingScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(68.dp)) {
-                                Canvas(modifier = Modifier.fillMaxSize()) {
-                                    drawCircle(color = Color.White.copy(alpha = 0.12f))
-                                    drawCircle(
-                                        color = Color(0xFF5EEAD4).copy(alpha = 0.4f),
-                                        style = Stroke(width = 2.dp.toPx()),
-                                    )
-                                }
-                                Icon(
-                                    imageVector = heroIcon,
-                                    contentDescription = null,
-                                    tint = Color(0xFF5EEAD4),
-                                    modifier = Modifier.size(34.dp),
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(68.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(Color.White),
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.app_logo),
+                                    contentDescription = "RakshaKavach Logo",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(60.dp),
                                 )
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
