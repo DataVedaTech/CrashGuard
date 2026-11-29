@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -25,7 +27,7 @@ android {
             // (git-ignored) or in environment variables:
             //   RAKSHA_STORE_PASSWORD=...   RAKSHA_KEY_ALIAS=rakshakavach   RAKSHA_KEY_PASSWORD=...
             val ksFile = file("rakshakavach-release.jks")
-            val localProps = java.util.Properties().apply {
+            val localProps = Properties().apply {
                 val f = rootProject.file("local.properties")
                 if (f.exists()) f.inputStream().use { load(it) }
             }
