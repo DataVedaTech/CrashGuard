@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
@@ -67,6 +70,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -387,6 +391,13 @@ fun SosActiveScreen(
     val deliveries by vm.observeDeliveries(state.incidentId).collectAsState(initial = emptyList())
     val primaryContact = contacts.firstOrNull { it.isPrimary } ?: contacts.firstOrNull()
 
+    // Bystander first-aid guide overlay. Pure UI state: opening/closing it never touches the
+    // EmergencyEscalationManager, so the SOS session, auto-call countdown, SMS and live location
+    // keep running. Keyed to the incident so it survives recomposition/rotation of the same SOS.
+    var bystanderGuideOpen by rememberSaveable(state.incidentId) { mutableStateOf(false) }
+    // System Back while the guide is open returns to the SOS screen instead of leaving it.
+    BackHandler(enabled = bystanderGuideOpen) { bystanderGuideOpen = false }
+
     // Offline Text-To-Speech voice helper for bystanders
     var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
     val bystanderSpeechText = remember(profile.name, profile.bloodGroup) {
@@ -427,6 +438,7 @@ fun SosActiveScreen(
         stringResource(R.string.note_ambulance),
     )
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Color(0xFF0E131A),
@@ -469,6 +481,9 @@ fun SosActiveScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color(0xFFCBD5E1),
             )
+
+            // National emergency number 112 (dials 112 itself)
+            Call112Button(onClick = { EmergencyCaller.callNational112(context) })
 
             // Primary Dual Indian Emergency Call Row: 108 Ambulance & 100 Police
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -522,6 +537,9 @@ fun SosActiveScreen(
                     }
                 }
             }
+
+            // Bystander help button: opens the offline first-aid guide on the lock screen
+            BystanderHelpButton(onClick = { bystanderGuideOpen = true })
 
             // BYSTANDER / PASSERBY RESCUE INSTRUCTIONS & VICTIM MEDICAL CARD
             Card(
@@ -655,37 +673,7 @@ fun SosActiveScreen(
                         letterSpacing = 0.5.sp,
                     )
 
-                    BystanderVisualCartoonCard(
-                        stepBadge = "STEP 1 • NECK & HELMET SAFETY",
-                        badgeColor = EmergencyRed,
-                        imageRes = R.drawable.bystander_step1_helmet,
-                        title = "DO NOT Pull Off Helmet or Bend Neck!",
-                        subtitle = "Forcefully removing a helmet can paralyze a spine injury. Keep the head & neck straight and still unless there is fire.",
-                    )
-
-                    BystanderVisualCartoonCard(
-                        stepBadge = "STEP 2 • BREATHING & BLEEDING",
-                        badgeColor = SafeGreen,
-                        imageRes = R.drawable.bystander_step2_bleeding,
-                        title = "Check Breathing & Press Cloth on Bleeding",
-                        subtitle = "Check if the chest rises. If there is bleeding, press a clean cloth firmly on the wound to stop blood loss.",
-                    )
-
-                    BystanderVisualCartoonCard(
-                        stepBadge = "STEP 3 • CALL 108 & SHARE GPS",
-                        badgeColor = WarningAmber,
-                        imageRes = R.drawable.bystander_step3_call108,
-                        title = "Tap 'CALL 108' & Read GPS Location Below",
-                        subtitle = "Call 108 Ambulance and the Victim's Family button above. Tell the operator the exact GPS coordinates shown below.",
-                    )
-
-                    BystanderVisualCartoonCard(
-                        stepBadge = "PROTECTED BY SUPREME COURT LAW",
-                        badgeColor = SafeGreen,
-                        imageRes = R.drawable.bystander_step4_samaritan,
-                        title = "Good Samaritan Law: ₹0 Cost & Zero Police Trouble",
-                        subtitle = "In India, helpers cannot be forced to pay hospital bills or be detained by police for helping an accident victim.",
-                    )
+                    BystanderFirstAidSteps()
                 }
             }
 
@@ -897,6 +885,17 @@ fun SosActiveScreen(
             )
         }
     }
+
+    // Drawn on top of the SOS screen (which stays composed underneath), so returning is instant
+    // and lands on the same SOS session and scroll position.
+    if (bystanderGuideOpen) {
+        BystanderGuideScreen(
+            autoCallSecondsLeft = state.autoCallSecondsLeft,
+            onCall112 = { EmergencyCaller.callNational112(context) },
+            onBackToSos = { bystanderGuideOpen = false },
+        )
+    }
+    }
 }
 
 @Composable
@@ -997,6 +996,174 @@ private fun BystanderVisualCartoonCard(
                 fontSize = 12.sp,
                 color = Color(0xFFCBD5E1),
             )
+        }
+    }
+}
+
+/** The existing 4-panel visual first-aid guide, shared by the SOS screen and the full guide. Bundled drawables only, so it works offline. */
+@Composable
+private fun BystanderFirstAidSteps() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BystanderVisualCartoonCard(
+            stepBadge = "STEP 1 • NECK & HELMET SAFETY",
+            badgeColor = EmergencyRed,
+            imageRes = R.drawable.bystander_step1_helmet,
+            title = "DO NOT Pull Off Helmet or Bend Neck!",
+            subtitle = "Forcefully removing a helmet can paralyze a spine injury. Keep the head & neck straight and still unless there is fire.",
+        )
+
+        BystanderVisualCartoonCard(
+            stepBadge = "STEP 2 • BREATHING & BLEEDING",
+            badgeColor = SafeGreen,
+            imageRes = R.drawable.bystander_step2_bleeding,
+            title = "Check Breathing & Press Cloth on Bleeding",
+            subtitle = "Check if the chest rises. If there is bleeding, press a clean cloth firmly on the wound to stop blood loss.",
+        )
+
+        BystanderVisualCartoonCard(
+            stepBadge = "STEP 3 • CALL 108 & SHARE GPS",
+            badgeColor = WarningAmber,
+            imageRes = R.drawable.bystander_step3_call108,
+            title = "Tap 'CALL 108' & Read GPS Location Below",
+            subtitle = "Call 108 Ambulance and the Victim's Family button above. Tell the operator the exact GPS coordinates shown below.",
+        )
+
+        BystanderVisualCartoonCard(
+            stepBadge = "PROTECTED BY SUPREME COURT LAW",
+            badgeColor = SafeGreen,
+            imageRes = R.drawable.bystander_step4_samaritan,
+            title = "Good Samaritan Law: ₹0 Cost & Zero Police Trouble",
+            subtitle = "In India, helpers cannot be forced to pay hospital bills or be detained by police for helping an accident victim.",
+        )
+    }
+}
+
+@Composable
+private fun Call112Button(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(74.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed, contentColor = Color.White),
+    ) {
+        Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(stringResource(R.string.sos_call_national_112), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                stringResource(R.string.sos_call_national_112_sub),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFFFCDD2),
+            )
+        }
+    }
+}
+
+/** Bystander entry point. The label is intentionally long and must wrap, never truncate (no maxLines, no fixed height). */
+@Composable
+private fun BystanderHelpButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = WarningAmber, contentColor = Color.Black),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Icon(Icons.Default.MedicalInformation, contentDescription = null, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = stringResource(R.string.sos_bystander_help_button),
+            modifier = Modifier.weight(1f),
+            fontSize = 17.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Start,
+            softWrap = true,
+        )
+    }
+}
+
+/**
+ * Full-screen bystander guide shown over the lock-screen SOS. Offline-only content.
+ * CALL 112 and Back to SOS stay pinned at the bottom; the guide itself scrolls.
+ */
+@Composable
+private fun BystanderGuideScreen(
+    autoCallSecondsLeft: Int?,
+    onCall112: () -> Unit,
+    onBackToSos: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color(0xFF0E131A),
+        contentColor = Color.White,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBackToSos) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color(0xFFFDE68A))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.bystander_guide_back), color = Color(0xFFFDE68A), fontWeight = FontWeight.Bold)
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.bystander_guide_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                )
+                Text(
+                    text = stringResource(R.string.bystander_guide_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFFCBD5E1),
+                )
+                Surface(
+                    color = EmergencyRed.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, EmergencyRed.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = autoCallSecondsLeft?.let { stringResource(R.string.sos_autocall_banner, it) }
+                            ?: stringResource(R.string.bystander_guide_sos_active),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFFFFCDD2),
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+                BystanderFirstAidSteps()
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF0B1016))
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Call112Button(onClick = onCall112)
+                OutlinedButton(
+                    onClick = onBackToSos,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, Color(0xFFFDE68A).copy(alpha = 0.7f)),
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color(0xFFFDE68A), modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.bystander_guide_back), color = Color(0xFFFDE68A), style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
 }
