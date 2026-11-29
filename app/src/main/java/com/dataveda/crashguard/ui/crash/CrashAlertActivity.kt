@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,7 +75,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -643,33 +646,46 @@ fun SosActiveScreen(
                         }
                     }
 
-                    // 3-Step Golden-Hour Bystander Instructions & Good Samaritan Law Protection
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "1. FIRST AID: Check breathing. Do NOT bend neck/spine or forcefully pull off a tight helmet unless there is a fire risk.",
-                            fontSize = 12.sp,
-                            color = Color(0xFFFef3c7),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = "2. LOCATION: Call 108 Ambulance and read the GPS coordinates shown below.",
-                            fontSize = 12.sp,
-                            color = Color(0xFFFef3c7),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 4.dp),
-                        ) {
-                            Icon(Icons.Default.Shield, contentDescription = null, tint = SafeGreen, modifier = Modifier.size(16.dp).padding(top = 2.dp))
-                            Text(
-                                text = "GOOD SAMARITAN LAW (INDIA): By Supreme Court order, bystanders helping accident victims are 100% legally protected from police questioning, detention, or hospital charges.",
-                                fontSize = 11.sp,
-                                color = Color(0xFF86EFAC),
-                            )
-                        }
-                    }
+                    // 4-Panel Visual Cartoon First-Aid Guide for Panicked Bystanders
+                    Text(
+                        text = "VISUAL FIRST-AID GUIDE (DO'S & DON'TS)",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFFFDE68A),
+                        letterSpacing = 0.5.sp,
+                    )
+
+                    BystanderVisualCartoonCard(
+                        stepBadge = "STEP 1 • NECK & HELMET SAFETY",
+                        badgeColor = EmergencyRed,
+                        imageRes = R.drawable.bystander_step1_helmet,
+                        title = "DO NOT Pull Off Helmet or Bend Neck!",
+                        subtitle = "Forcefully removing a helmet can paralyze a spine injury. Keep the head & neck straight and still unless there is fire.",
+                    )
+
+                    BystanderVisualCartoonCard(
+                        stepBadge = "STEP 2 • BREATHING & BLEEDING",
+                        badgeColor = SafeGreen,
+                        imageRes = R.drawable.bystander_step2_bleeding,
+                        title = "Check Breathing & Press Cloth on Bleeding",
+                        subtitle = "Check if the chest rises. If there is bleeding, press a clean cloth firmly on the wound to stop blood loss.",
+                    )
+
+                    BystanderVisualCartoonCard(
+                        stepBadge = "STEP 3 • CALL 108 & SHARE GPS",
+                        badgeColor = WarningAmber,
+                        imageRes = R.drawable.bystander_step3_call108,
+                        title = "Tap 'CALL 108' & Read GPS Location Below",
+                        subtitle = "Call 108 Ambulance and the Victim's Family button above. Tell the operator the exact GPS coordinates shown below.",
+                    )
+
+                    BystanderVisualCartoonCard(
+                        stepBadge = "PROTECTED BY SUPREME COURT LAW",
+                        badgeColor = SafeGreen,
+                        imageRes = R.drawable.bystander_step4_samaritan,
+                        title = "Good Samaritan Law: ₹0 Cost & Zero Police Trouble",
+                        subtitle = "In India, helpers cannot be forced to pay hospital bills or be detained by police for helping an accident victim.",
+                    )
                 }
             }
 
@@ -937,6 +953,50 @@ private fun DeliveryRow(
             IconButton(onClick = onCall) {
                 Icon(Icons.Default.Call, contentDescription = "Call", tint = Color.White)
             }
+        }
+    }
+}
+
+@Composable
+private fun BystanderVisualCartoonCard(
+    stepBadge: String,
+    badgeColor: Color,
+    imageRes: Int,
+    title: String,
+    subtitle: String,
+) {
+    Surface(
+        color = Color(0xFF0E131A),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.55f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StatusPill(text = stepBadge, color = badgeColor)
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(175.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White),
+            )
+            Text(
+                text = title,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp,
+                color = Color.White,
+            )
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = Color(0xFFCBD5E1),
+            )
         }
     }
 }
