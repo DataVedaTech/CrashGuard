@@ -34,7 +34,7 @@ jobs:
         id: apk
         run: |
           VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
-          NAME="RakshaKavach-v${VERSION}-debug-$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}.apk"
+          NAME="RakshaKavach-v${VERSION}-debug-$(TZ=Asia/Kolkata date +%Y-%m-%d)-${GITHUB_SHA::7}.apk"
           mkdir -p out
           cp app/build/outputs/apk/debug/app-debug.apk "out/$NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
