@@ -3,6 +3,9 @@ package com.dataveda.crashguard
 import com.dataveda.crashguard.core.emergency.AlertMessageBuilder
 import com.dataveda.crashguard.core.emergency.CountdownTimer
 import com.dataveda.crashguard.core.emergency.EscalationPolicy
+import com.dataveda.crashguard.core.emergency.MAX_SMS_ATTEMPTS
+import com.dataveda.crashguard.core.emergency.RetryPolicy
+import com.dataveda.crashguard.core.emergency.SimChooser
 import com.dataveda.crashguard.core.emergency.IncidentReportExporter
 import com.dataveda.crashguard.core.emergency.withFix
 import com.dataveda.crashguard.core.sensors.AlertBand
@@ -306,5 +309,25 @@ class CrashGuardUnitTest {
         // Documents why the soft-check timeout matters: impact + no interaction = 40 = NOTIFY.
         val s = CrashSignals(highImpact = true, speedDrop = false, abnormalRotation = false, stillness = false, noInteraction = true, bluetoothCar = false)
         assertEquals(AlertBand.NOTIFY, ConfidenceScorer.band(ConfidenceScorer.score(s)))
+    }
+
+    @Test
+    fun `sms retries back off exponentially and keep trying for about half an hour`() {
+        assertEquals(15_000L, RetryPolicy.delayAfterAttempt(1))
+        assertEquals(30_000L, RetryPolicy.delayAfterAttempt(2))
+        assertEquals(60_000L, RetryPolicy.delayAfterAttempt(3))
+        assertEquals(RetryPolicy.MAX_DELAY_MS, RetryPolicy.delayAfterAttempt(20))
+        val totalMs = (1 until MAX_SMS_ATTEMPTS).sumOf { RetryPolicy.delayAfterAttempt(it) }
+        assertTrue("retry window should exceed 20 min, was ${totalMs / 60_000} min", totalMs >= 20 * 60_000L)
+        assertTrue(RetryPolicy.shouldRetry(MAX_SMS_ATTEMPTS - 1))
+        assertFalse(RetryPolicy.shouldRetry(MAX_SMS_ATTEMPTS))
+    }
+
+    @Test
+    fun `sim chooser never leaves the choice to a picker dialog when any sim is known`() {
+        assertEquals(2, SimChooser.choose(defaultSms = 2, defaultVoice = 3, activeData = 4))
+        assertEquals(3, SimChooser.choose(defaultSms = SimChooser.INVALID, defaultVoice = 3, activeData = 4))
+        assertEquals(4, SimChooser.choose(SimChooser.INVALID, SimChooser.INVALID, 4))
+        assertEquals(SimChooser.INVALID, SimChooser.choose(SimChooser.INVALID, SimChooser.INVALID, SimChooser.INVALID))
     }
 }

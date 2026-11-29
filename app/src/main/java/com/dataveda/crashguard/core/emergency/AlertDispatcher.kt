@@ -10,12 +10,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.telephony.SmsManager
+import android.telephony.SubscriptionManager
 import android.util.Log
 import androidx.core.content.ContextCompat
-import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.dataveda.crashguard.data.local.AlertDeliveryEntity
@@ -36,8 +37,27 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-const val MAX_SMS_ATTEMPTS = 3
+/**
+ * Crash sites often have weak or no signal, so retries back off exponentially and keep going for ~30 minutes
+ * instead of giving up after one minute. See [RetryPolicy].
+ */
+const val MAX_SMS_ATTEMPTS = 8
+
+/** Pure retry timing, unit tested. */
+object RetryPolicy {
+    const val BASE_DELAY_MS = 15_000L
+    const val MAX_DELAY_MS = 10 * 60_000L
+
+    /** Delay before the next try, given how many attempts have already been made (1 = first send failed). */
+    fun delayAfterAttempt(attempts: Int): Long {
+        val shift = (attempts - 1).coerceIn(0, 10)
+        return (BASE_DELAY_MS shl shift).coerceAtMost(MAX_DELAY_MS)
+    }
+
+    fun shouldRetry(attempts: Int): Boolean = attempts < MAX_SMS_ATTEMPTS
+}
 
 /**
  * Emergency alert dispatcher.
@@ -45,7 +65,7 @@ const val MAX_SMS_ATTEMPTS = 3
  * Every delivery is persisted first (offline-safe), then:
  * - If SEND_SMS is granted, the SMS is sent automatically in the background via [SmsManager]. This is the
  *   only path that works when the user is unconscious. Status moves QUEUED -> SENDING, and [SmsSentReceiver]
- *   marks it SENT or FAILED from the radio's result (FAILED is retried up to [MAX_SMS_ATTEMPTS] times).
+ *   marks it SENT or FAILED from the radio's result (FAILED is retried with backoff up to [MAX_SMS_ATTEMPTS] times).
  * - Otherwise the default SMS app is opened pre-filled (needs a human to press Send) and the delivery is
  *   recorded as MANUAL_REQUIRED, never as SENT, so the SOS screen does not claim alerts went out.
  *
@@ -127,14 +147,31 @@ class AlertDispatcher @Inject constructor(
         }.onFailure { e ->
             Log.w(TAG, "SMS send failed for delivery $deliveryId", e)
             incidents.updateDelivery(deliveryId, DeliveryStatus.FAILED, e.javaClass.simpleName)
-            if (d.attempts + 1 < MAX_SMS_ATTEMPTS) scheduleRetry(context)
+            if (RetryPolicy.shouldRetry(d.attempts + 1)) scheduleRetry(context, d.attempts + 1)
         }
     }
 
+    /**
+     * Dual-SIM safe: with no default SMS SIM set ("ask every time"), the system SIM picker would appear and an
+     * unconscious user can't answer it. Pick a SIM explicitly: default SMS -> default voice -> active data SIM.
+     * These lookups need no extra permission.
+     */
     @Suppress("DEPRECATION")
-    private fun smsManager(): SmsManager =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java)
-        else SmsManager.getDefault()
+    private fun smsManager(): SmsManager {
+        val subId = SimChooser.choose(
+            defaultSms = SubscriptionManager.getDefaultSmsSubscriptionId(),
+            defaultVoice = SubscriptionManager.getDefaultVoiceSubscriptionId(),
+            activeData = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SubscriptionManager.getActiveDataSubscriptionId()
+            else SubscriptionManager.INVALID_SUBSCRIPTION_ID,
+        )
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val base = context.getSystemService(SmsManager::class.java)
+            if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) base.createForSubscriptionId(subId) else base
+        } else {
+            if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) SmsManager.getSmsManagerForSubscriptionId(subId)
+            else SmsManager.getDefault()
+        }
+    }
 
     /** Opens the default SMS app pre-filled for all contacts (no restricted SEND_SMS permission needed). */
     fun composeIntent(phones: List<String>, message: String): Intent {
@@ -152,12 +189,24 @@ class AlertDispatcher @Inject constructor(
     companion object {
         private const val TAG = "AlertDispatcher"
 
-        fun scheduleRetry(context: Context) {
+        private const val RETRY_WORK = "alert-retry"
+
+        /**
+         * Schedules one retry pass over all FAILED deliveries.
+         * - A pass already waiting (ENQUEUED): keep it. The earliest pass retries everything pending.
+         * - A pass currently RUNNING (e.g. this failure came from inside it), or none: append, so the new
+         *   pass is never dropped and runs after the current one with its own backoff delay.
+         */
+        suspend fun scheduleRetry(context: Context, attempts: Int = 1) = withContext(Dispatchers.IO) {
+            val wm = WorkManager.getInstance(context)
             val req = OneTimeWorkRequestBuilder<AlertRetryWorker>()
-                .setInitialDelay(15, TimeUnit.SECONDS)
-                .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.SECONDS)
+                .setInitialDelay(RetryPolicy.delayAfterAttempt(attempts), TimeUnit.MILLISECONDS)
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork("alert-retry", ExistingWorkPolicy.REPLACE, req)
+            val waiting = runCatching {
+                wm.getWorkInfosForUniqueWork(RETRY_WORK).get().any { it.state == WorkInfo.State.ENQUEUED }
+            }.getOrDefault(false)
+            val policy = if (waiting) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.APPEND_OR_REPLACE
+            wm.enqueueUniqueWork(RETRY_WORK, policy, req)
         }
     }
 }
@@ -199,7 +248,7 @@ class SmsSentReceiver : BroadcastReceiver() {
                 val d = incidents.delivery(deliveryId) ?: return@launch
                 if (!ok) {
                     incidents.updateDelivery(deliveryId, DeliveryStatus.FAILED, "Radio error $code (part ${part + 1}/$parts)")
-                    if (d.attempts < MAX_SMS_ATTEMPTS) AlertDispatcher.scheduleRetry(context.applicationContext)
+                    if (RetryPolicy.shouldRetry(d.attempts)) AlertDispatcher.scheduleRetry(context.applicationContext, d.attempts)
                 } else if (part == parts - 1 && d.status == DeliveryStatus.SENDING) {
                     incidents.updateDelivery(deliveryId, DeliveryStatus.SENT)
                 }
@@ -228,4 +277,12 @@ class SmsSentReceiver : BroadcastReceiver() {
             )
         }
     }
+}
+
+/** Picks the SIM to send emergency SMS from. Pure so it can be unit tested. */
+object SimChooser {
+    const val INVALID = -1 // == SubscriptionManager.INVALID_SUBSCRIPTION_ID
+
+    fun choose(defaultSms: Int, defaultVoice: Int, activeData: Int): Int =
+        listOf(defaultSms, defaultVoice, activeData).firstOrNull { it != INVALID } ?: INVALID
 }
