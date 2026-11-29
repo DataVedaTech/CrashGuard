@@ -33,7 +33,11 @@ const val MAX_SMS_ATTEMPTS = 3
  * Play-Protect-Compliant Emergency Alert Dispatcher.
  * Persists every emergency delivery to local storage first (offline-safe), then dispatches via Android's
  * verified system SMS intent (`ACTION_SENDTO` / `smsto:`) without requiring restricted `SEND_SMS` manifest
- * permissions that trigger Google Play Protect Enhanced Fraud Protection blocks on sideloaded APKs.
+ * permissions that trigger Google Play Protect blocks on sideloaded APKs (confirmed on device: adding
+ * SEND_SMS gets the install blocked).
+ *
+ * The composer needs a human to press Send, so deliveries are recorded as MANUAL_REQUIRED, never SENT:
+ * the app cannot confirm the SMS went out and must not tell the user or a bystander that it did.
  */
 @Singleton
 class AlertDispatcher @Inject constructor(
@@ -57,13 +61,14 @@ class AlertDispatcher @Inject constructor(
                     phone = c.phone,
                     kind = kind,
                     message = message,
-                    status = if (smsReady && c.phone.isNotBlank()) DeliveryStatus.SENT else DeliveryStatus.MANUAL_REQUIRED,
+                    status = DeliveryStatus.MANUAL_REQUIRED,
                     attempts = 1,
                 )
             )
-            if (!smsReady || c.phone.isBlank()) {
-                incidents.updateDelivery(id, DeliveryStatus.MANUAL_REQUIRED, "SMS disabled or empty phone")
-            }
+            incidents.updateDelivery(
+                id, DeliveryStatus.MANUAL_REQUIRED,
+                if (!smsReady || c.phone.isBlank()) "SMS disabled or empty phone" else "Opened in SMS app: tap Send",
+            )
         }
 
         // Launch pre-addressed multi-recipient SMS composer for initial SOS, Test SOS, or Safe check-out
@@ -85,7 +90,7 @@ class AlertDispatcher @Inject constructor(
         incidents.markAttempt(deliveryId)
         runCatching {
             context.startActivity(composeIntent(listOf(d.phone), d.message))
-            incidents.updateDelivery(deliveryId, DeliveryStatus.SENT)
+            incidents.updateDelivery(deliveryId, DeliveryStatus.MANUAL_REQUIRED, "Opened in SMS app: tap Send")
         }.onFailure { e ->
             Log.w(TAG, "SMS compose dispatch failed for delivery $deliveryId", e)
             incidents.updateDelivery(deliveryId, DeliveryStatus.FAILED, e.javaClass.simpleName)
