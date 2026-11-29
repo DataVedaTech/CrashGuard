@@ -606,6 +606,8 @@ object EmergencyCaller {
     const val WOMEN_HELPLINE_DISTRESS = "181"
     const val FIRE_NUMBER = "101"
     const val EMERGENCY_NUMBER = AMBULANCE_NUMBER
+    /** India's single national emergency number (ERSS). Dialled only by the explicit "CALL 112" button. */
+    const val NATIONAL_EMERGENCY_NUMBER = "112"
 
     /**
      * Places the call directly via ACTION_CALL when CALL_PHONE is granted.
@@ -626,6 +628,8 @@ object EmergencyCaller {
 
     /** Primary emergency call in India: 108 Ambulance. */
     fun call112(context: Context) = callNumber(context, AMBULANCE_NUMBER)
+    /** Dials the real national emergency number 112 (unlike [call112], which the auto-call path uses for 108). */
+    fun callNational112(context: Context) = callNumber(context, NATIONAL_EMERGENCY_NUMBER)
     fun callAmbulance108(context: Context) = callNumber(context, AMBULANCE_NUMBER)
     fun callPolice100(context: Context) = callNumber(context, POLICE_NUMBER)
     fun callHighway1033(context: Context) = callNumber(context, HIGHWAY_HELPLINE)
