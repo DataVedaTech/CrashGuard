@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -205,9 +206,9 @@ internal fun BystanderGuideScreen(
                     Text(stringResource(R.string.bystander_cpr_quick), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
                 }
 
-                GuideSection(1, R.string.bystander_s1_title, WarningAmber, R.array.bystander_s1_points)
+                GuideSection(1, R.string.bystander_s1_title, WarningAmber, R.array.bystander_s1_points, imageRes = R.drawable.bystander_scene_safety)
 
-                GuideSection(2, R.string.bystander_s2_title, EmergencyRed, R.array.bystander_s2_points) {
+                GuideSection(2, R.string.bystander_s2_title, EmergencyRed, R.array.bystander_s2_points, imageRes = R.drawable.bystander_call_112) {
                     LocationForOperator(fix)
                     if (primaryContact != null && primaryContact.phone.isNotBlank()) {
                         Button(
@@ -231,9 +232,9 @@ internal fun BystanderGuideScreen(
                     VictimMedicalCard(profile)
                 }
 
-                GuideSection(4, R.string.bystander_s4_title, SafeGreen, R.array.bystander_s4_points)
+                GuideSection(4, R.string.bystander_s4_title, SafeGreen, R.array.bystander_s4_points, imageRes = R.drawable.bystander_airway_breathing)
 
-                GuideSection(5, R.string.bystander_s5_title, EmergencyRed, R.array.bystander_s5_points) {
+                GuideSection(5, R.string.bystander_s5_title, EmergencyRed, R.array.bystander_s5_points, imageRes = R.drawable.bystander_cpr_compressions) {
                     Button(
                         onClick = openCpr,
                         colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed, contentColor = Color.White),
@@ -244,13 +245,13 @@ internal fun BystanderGuideScreen(
                     }
                 }
 
-                GuideSection(6, R.string.bystander_s6_title, Color(0xFF60A5FA), R.array.bystander_s6_points)
+                GuideSection(6, R.string.bystander_s6_title, Color(0xFF60A5FA), R.array.bystander_s6_points, imageRes = R.drawable.bystander_recovery_position)
 
                 GuideSection(7, R.string.bystander_s7_title, EmergencyRed, R.array.bystander_s7_points, imageRes = R.drawable.bystander_step2_bleeding)
 
                 GuideSection(8, R.string.bystander_s8_title, WarningAmber, R.array.bystander_s8_points, imageRes = R.drawable.bystander_step1_helmet)
 
-                GuideSection(9, R.string.bystander_s9_title, SafeGreen, R.array.bystander_s9_points) {
+                GuideSection(9, R.string.bystander_s9_title, SafeGreen, R.array.bystander_s9_points, imageRes = R.drawable.bystander_comfort_time) {
                     if (crashDetectedAt != null) {
                         Text(
                             stringResource(R.string.bystander_s9_detected, AlertMessageBuilder.timestamp(crashDetectedAt)),
@@ -260,7 +261,7 @@ internal fun BystanderGuideScreen(
                     }
                 }
 
-                GuideSection(10, R.string.bystander_s10_title, EmergencyRed, R.array.bystander_s10_points)
+                GuideSection(10, R.string.bystander_s10_title, EmergencyRed, R.array.bystander_s10_points, imageRes = R.drawable.bystander_donts)
 
                 GuideSection(11, R.string.bystander_s11_title, SafeGreen, R.array.bystander_s11_points, imageRes = R.drawable.bystander_step4_samaritan)
 
@@ -322,13 +323,16 @@ private fun GuideSection(
                 )
             }
             if (imageRes != null) {
+                val painter = painterResource(id = imageRes)
+                val size = painter.intrinsicSize
+                val ratio = if (size.width > 0f && size.height > 0f) size.width / size.height else 4f / 3f
                 Image(
-                    painter = painterResource(id = imageRes),
+                    painter = painter,
                     contentDescription = stringResource(title),
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
+                        .aspectRatio(ratio)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.White),
                 )
