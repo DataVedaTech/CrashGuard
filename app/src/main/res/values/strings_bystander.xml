@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bystander first-aid guide. Source: crashfreeindia.org/blog/first-aid-guide (plus standard CPR technique). -->
+<resources>
+    <string name="bystander_ask_title">Do you want to help the victim?</string>
+    <string name="bystander_ask_yes">YES, SHOW ME WHAT TO DO</string>
+    <string name="bystander_guide_title">How to help the victim</string>
+    <string name="bystander_guide_subtitle">Works offline. The SOS stays active while you read this.</string>
+    <string name="bystander_guide_back">Back to SOS</string>
+    <string name="bystander_guide_sos_active">SOS is still active. Alerts and live location continue.</string>
+    <string name="bystander_guide_speak">Read aloud</string>
+    <string name="bystander_cpr_quick">NOT BREATHING? START GUIDED CPR</string>
+    <string name="bystander_cpr_open">OPEN GUIDED CPR (BEEP + COUNTER)</string>
+    <string name="bystander_s1_title">Make the scene safe first</string>
+    <string name="bystander_s2_title">Call 112 and give details</string>
+    <string name="bystander_s2_location">Read this location to the 112 operator:</string>
+    <string name="bystander_s2_location_missing">Location not found yet. Describe the nearest landmark, road name or kilometre stone.</string>
+    <string name="bystander_s2_call_family">CALL FAMILY: %1$s</string>
+    <string name="bystander_s3_title">Victim’s medical information</string>
+    <string name="bystander_s4_title">Check airway, breathing and bleeding</string>
+    <string name="bystander_s5_title">Not breathing normally? Start CPR now</string>
+    <string name="bystander_s6_title">Unconscious but breathing: recovery position</string>
+    <string name="bystander_s7_title">Stop the bleeding</string>
+    <string name="bystander_s8_title">Helmets and seatbelts</string>
+    <string name="bystander_s9_title">Comfort them and note the time</string>
+    <string name="bystander_s9_detected">Crash detected by this phone at %1$s</string>
+    <string name="bystander_s10_title">Do NOT</string>
+    <string name="bystander_s11_title">Good Samaritan law: you are protected</string>
+    <string-array name="bystander_s1_points">
+        <item>Look for fast traffic, fire and exposed electric wires before you go close. Do not become a second victim.</item>
+        <item>Protect yourself from blood: use gloves or a face shield if you have them, or a clean cloth or plastic bag.</item>
+        <item>If the person is awake, tell them you are here to help and ask if you may help them.</item>
+    </string-array>
+    <string-array name="bystander_s2_points">
+        <item>Call 112 (button at the bottom of this screen). Use speaker so your hands stay free.</item>
+        <item>Tell the operator: the exact location, how many people are injured, and their condition (are they breathing? are they bleeding?).</item>
+        <item>Ask other people to help: bring a clean cloth, direct traffic away, and wait at the road to guide the ambulance.</item>
+    </string-array>
+    <string-array name="bystander_s4_points">
+        <item>Airway: if the person is unconscious, gently lift the chin and tilt the head back to open the airway. Do NOT tilt the head if a neck or spine injury is possible.</item>
+        <item>Breathing: look at the chest, listen and feel for breath for up to 10 seconds. Gasping is not normal breathing.</item>
+        <item>Not breathing normally: start CPR now (next card).</item>
+        <item>Breathing but unconscious: use the recovery position (card 6).</item>
+        <item>Bleeding: look for heavy bleeding and stop it (card 7).</item>
+    </string-array>
+    <string-array name="bystander_s5_points">
+        <item>1. Check: tap the shoulders and shout. If there is no normal breathing within 10 seconds, start CPR straight away.</item>
+        <item>2. Call 112 on speaker, or ask someone to call. Ask someone to find an AED (defibrillator).</item>
+        <item>3. Lay the person flat on their back on a firm surface. Kneel beside their chest.</item>
+        <item>4. Rider wearing a helmet: remove it only because CPR is needed, with two people. One person holds the head and neck still and in line while the other slides the helmet off.</item>
+        <item>5. Hands: heel of one hand on the centre of the chest (lower half of the breastbone), other hand on top, fingers locked together.</item>
+        <item>6. Body: shoulders straight above your hands, elbows locked. Push with your body weight, not your arms.</item>
+        <item>7. Push hard and fast: 5 to 6 cm deep, 100 to 120 times a minute (about 2 pushes a second). Let the chest come fully back up after each push. Count out loud.</item>
+        <item>8. Not trained or not sure: do hands-only CPR. Keep pushing without stopping.</item>
+        <item>9. Trained: after every 30 pushes give 2 rescue breaths. Tilt the head, lift the chin, pinch the nose, seal your mouth over theirs and blow for 1 second, watching the chest rise. If a neck or spine injury is possible, do not tilt the head: continue hands-only CPR.</item>
+        <item>10. If someone else can help, swap every 2 minutes so the pushes stay strong. Swap quickly.</item>
+        <item>11. When an AED arrives: switch it on and follow its voice instructions. Stick the pads on the bare chest. Nobody touches the person while it checks or gives a shock. Restart pushes immediately after.</item>
+        <item>12. Do not stop until help arrives or the person shows signs of life (breathes normally, moves, opens eyes). If they start breathing normally, put them in the recovery position and keep checking their breathing.</item>
+    </string-array>
+    <string-array name="bystander_s6_points">
+        <item>Use this when the person is unconscious but breathing normally.</item>
+        <item>Roll them onto their side, with the head tilted slightly back so the airway stays clear.</item>
+        <item>If a neck or spine injury is possible, move them as little as possible and keep the head, neck and body in a straight line.</item>
+        <item>Keep checking their breathing until help arrives. If breathing stops, start CPR (card 5).</item>
+    </string-array>
+    <string-array name="bystander_s7_points">
+        <item>Press firmly and directly on the wound with a clean cloth or gauze. Keep pressing.</item>
+        <item>If something is stuck in the wound, do NOT pull it out. Leave it in place and pad around it.</item>
+        <item>A tourniquet should only be used by a trained person, for severe bleeding from an arm or leg.</item>
+    </string-array>
+    <string-array name="bystander_s8_points">
+        <item>Do NOT remove the helmet from a rider who is awake and breathing. It supports the neck.</item>
+        <item>Remove a helmet only if CPR is needed: two people, one holding the head and neck still.</item>
+        <item>Cut a seatbelt only if there is a fire or a risk of drowning.</item>
+    </string-array>
+    <string-array name="bystander_s9_points">
+        <item>Stay with the person. Talk calmly and reassure them that help is coming.</item>
+        <item>Keep them warm with a jacket, shawl or blanket.</item>
+        <item>Note the time of the crash and the first aid you gave. Tell the ambulance crew and doctors.</item>
+    </string-array>
+    <string-array name="bystander_s10_points">
+        <item>Do not move the person or tilt their head if a neck or spine injury is possible. Wait for trained help.</item>
+        <item>Do not pull out an object stuck in a wound.</item>
+        <item>Do not remove a helmet from a rider who is awake.</item>
+        <item>Do not give food or water to an unconscious person.</item>
+        <item>Do not stop CPR until help arrives or the person shows signs of life.</item>
+    </string-array>
+    <string-array name="bystander_s11_points">
+        <item>In India, people who help a road accident victim cannot be forced to pay hospital bills or be detained by the police for helping.</item>
+    </string-array>
+</resources>

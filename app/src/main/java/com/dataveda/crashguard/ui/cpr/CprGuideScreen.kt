@@ -117,17 +117,18 @@ fun CprGuideScreen(onBack: () -> Unit) {
             when (state.phase) {
                 CprPhase.CHECK_RESPONSIVE -> InstructionCard(
                     "Step 1: Check responsiveness",
-                    "Make sure the scene is safe (traffic!). Tap the person's shoulders and shout \"Are you OK?\". " +
-                        "Check for normal breathing for no more than 10 seconds. Do not remove a biker's helmet unless needed to open the airway.",
+                    "Make sure the scene is safe: fast traffic, fire, exposed wires. Tap the person's shoulders and shout \"Are you OK?\". " +
+                        "Look, listen and feel for normal breathing for no more than 10 seconds. Gasping is not normal breathing.",
                 ) {
                     Button(onClick = { state = state.copy(phase = CprPhase.CALL_HELP) }, Modifier.fillMaxWidth()) {
                         Text("Not responding / not breathing normally")
                     }
                 }
                 CprPhase.CALL_HELP -> InstructionCard(
-                    "Step 2: Call 112 / 108",
-                    "Call emergency services now, or ask someone nearby to call and put the phone on speaker. " +
-                        "Ask someone to look for an AED (defibrillator).",
+                    "Step 2: Call 112 and get an AED",
+                    "Call 112 now, or ask someone nearby to call and put the phone on speaker. " +
+                        "Ask someone to look for an AED (defibrillator). Lay the person flat on their back on a firm surface. " +
+                        "If a rider is wearing a helmet, remove it only now that CPR is needed, with two people: one holds the head and neck still and in line.",
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { context.dial("112") }, Modifier.weight(1f)) { Text("Call 112") }
@@ -142,8 +143,9 @@ fun CprGuideScreen(onBack: () -> Unit) {
                 CprPhase.COMPRESSIONS -> {
                     InstructionCard(
                         "Step 3: 30 chest compressions",
-                        "Heel of hand on centre of chest, other hand on top, arms straight. Push hard 5–6 cm deep at " +
-                            "100–120 per minute, following the beat. Let the chest fully rise between pushes.",
+                        "Heel of one hand on the centre of the chest (lower half of the breastbone), other hand on top, fingers locked. " +
+                            "Shoulders straight above your hands, elbows locked. Push hard 5–6 cm deep at 100–120 per minute, " +
+                            "following the beat. Let the chest fully rise between pushes. If someone can help, swap every 2 minutes.",
                     )
                     Box(
                         Modifier.size(200.dp).scale(pulse.value).background(MaterialTheme.colorScheme.error, CircleShape),
@@ -157,8 +159,9 @@ fun CprGuideScreen(onBack: () -> Unit) {
                 }
                 CprPhase.BREATHS -> InstructionCard(
                     "Step 4: 2 rescue breaths",
-                    "Tilt head back, lift chin, pinch the nose, seal your mouth over theirs and give 2 breaths (1 second each) " +
-                        "watching the chest rise. If untrained or unwilling, skip breaths and continue compressions only.",
+                    "Only if trained: tilt head back, lift chin, pinch the nose, seal your mouth over theirs and give 2 breaths " +
+                        "(1 second each) watching the chest rise. If a neck or spine injury is possible, do NOT tilt the head. " +
+                        "If untrained, unsure or unwilling, skip breaths and continue compressions only.",
                 ) {
                     Button(onClick = { state = state.onBreathsDone() }, Modifier.fillMaxWidth()) {
                         Text("Breaths done – next cycle")
@@ -174,7 +177,8 @@ fun CprGuideScreen(onBack: () -> Unit) {
                 Text(
                     "AED tip: As soon as an AED arrives, switch it on and follow its voice prompts. Attach pads to bare chest, " +
                         "stand clear during analysis/shock, then resume compressions immediately. Continue CPR until help " +
-                        "arrives or the person starts breathing normally.",
+                        "arrives or the person shows signs of life (breathes normally, moves, opens eyes). If they start breathing " +
+                        "normally, roll them onto their side (recovery position) and keep checking their breathing.",
                     Modifier.padding(12.dp),
                 )
             }
