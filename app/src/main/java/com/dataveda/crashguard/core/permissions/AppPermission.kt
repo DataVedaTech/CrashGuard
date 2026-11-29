@@ -33,8 +33,8 @@ enum class AppPermission(
         R.string.perm_activity, R.string.perm_activity_why, R.string.perm_activity_limit, true, 29,
     ),
     SMS(
-        listOf(Manifest.permission.SEND_SMS),
-        R.string.perm_sms, R.string.perm_sms_why, R.string.perm_sms_limit, true,
+        emptyList(),
+        R.string.perm_sms, R.string.perm_sms_why, R.string.perm_sms_limit, false,
     ),
     CALL(
         listOf(Manifest.permission.CALL_PHONE),
