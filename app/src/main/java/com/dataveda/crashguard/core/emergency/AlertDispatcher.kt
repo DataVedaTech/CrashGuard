@@ -189,14 +189,16 @@ class SmsSentReceiver : BroadcastReceiver() {
         if (deliveryId < 0) return
         val part = intent.getIntExtra(EXTRA_PART, 0)
         val parts = intent.getIntExtra(EXTRA_PARTS, 1)
-        val ok = resultCode == Activity.RESULT_OK
+        // Read the result code BEFORE goAsync(): afterwards BroadcastReceiver.getResultCode() returns 0.
+        val code = resultCode
+        val ok = code == Activity.RESULT_OK
         val pending = goAsync()
         receiverScope.launch {
             try {
                 val incidents = EntryPointAccessors.fromApplication(context.applicationContext, AlertRetryEntryPoint::class.java).incidents()
                 val d = incidents.delivery(deliveryId) ?: return@launch
                 if (!ok) {
-                    incidents.updateDelivery(deliveryId, DeliveryStatus.FAILED, "Radio error $resultCode (part ${part + 1}/$parts)")
+                    incidents.updateDelivery(deliveryId, DeliveryStatus.FAILED, "Radio error $code (part ${part + 1}/$parts)")
                     if (d.attempts < MAX_SMS_ATTEMPTS) AlertDispatcher.scheduleRetry(context.applicationContext)
                 } else if (part == parts - 1 && d.status == DeliveryStatus.SENDING) {
                     incidents.updateDelivery(deliveryId, DeliveryStatus.SENT)
