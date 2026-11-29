@@ -46,7 +46,7 @@
     <string name="perm_activity_why">वाहन में बैठने और उतरने का स्वतः पता लगाने के लिए।</string>
     <string name="perm_activity_limit">इसके बिना मैनुअल ड्राइविंग मोड का उपयोग करें।</string>
 
-    <string name="perm_sms">SMS भेजें (वैकल्पिक)</string>
+    <string name="perm_sms">आपातकालीन SMS स्वतः भेजें</string>
     <string name="perm_sms_why">प्रतिक्रिया न मिलने पर आपातकालीन संपर्कों को स्वतः SMS भेजने के लिए।</string>
     <string name="perm_sms_limit">इसके बिना SMS ऐप में संदेश तैयार खुलेगा।</string>
 
