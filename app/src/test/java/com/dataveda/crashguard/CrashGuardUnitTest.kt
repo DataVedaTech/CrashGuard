@@ -2,6 +2,7 @@ package com.dataveda.crashguard
 
 import com.dataveda.crashguard.core.emergency.AlertMessageBuilder
 import com.dataveda.crashguard.core.emergency.CountdownTimer
+import com.dataveda.crashguard.core.emergency.EscalationPolicy
 import com.dataveda.crashguard.core.emergency.IncidentReportExporter
 import com.dataveda.crashguard.core.emergency.withFix
 import com.dataveda.crashguard.core.sensors.AlertBand
@@ -20,6 +21,7 @@ import com.dataveda.crashguard.domain.models.EscalationReason
 import com.dataveda.crashguard.domain.models.GeoFix
 import com.dataveda.crashguard.domain.models.IncidentSource
 import com.dataveda.crashguard.domain.models.IncidentStatus
+import com.dataveda.crashguard.domain.models.TripRole
 import com.dataveda.crashguard.domain.models.UserResponse
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
@@ -275,5 +277,34 @@ class CrashGuardUnitTest {
 
         val simHigh = CrashDetectionEngine.simulated(SimulationLevel.HIGH)
         assertEquals(90, simHigh.confidence)
+    }
+
+    @Test
+    fun `passengers get the same full-screen crash response as drivers`() {
+        for (band in AlertBand.entries) {
+            assertEquals(band, EscalationPolicy.effectiveBand(band, TripRole.DRIVER))
+            assertEquals(band, EscalationPolicy.effectiveBand(band, TripRole.PASSENGER))
+        }
+    }
+
+    @Test
+    fun `not driving caps crash alerts at the soft check`() {
+        assertEquals(AlertBand.NOTIFY, EscalationPolicy.effectiveBand(AlertBand.FULL_SCREEN, TripRole.NOT_DRIVING))
+        assertEquals(AlertBand.NOTIFY, EscalationPolicy.effectiveBand(AlertBand.FULL_SCREEN_PREPARE, TripRole.NOT_DRIVING))
+        assertEquals(AlertBand.IGNORE, EscalationPolicy.effectiveBand(AlertBand.IGNORE, TripRole.NOT_DRIVING))
+    }
+
+    @Test
+    fun `unanswered soft check upgrades to full check-in instead of resolving`() {
+        assertTrue(EscalationPolicy.softCheckTimedOutNeedsCheckIn(UserResponse.NONE))
+        assertFalse(EscalationPolicy.softCheckTimedOutNeedsCheckIn(UserResponse.OKAY))
+        assertFalse(EscalationPolicy.softCheckTimedOutNeedsCheckIn(UserResponse.FALSE_ALARM))
+    }
+
+    @Test
+    fun `impact without touch alone lands in soft check band`() {
+        // Documents why the soft-check timeout matters: impact + no interaction = 40 = NOTIFY.
+        val s = CrashSignals(highImpact = true, speedDrop = false, abnormalRotation = false, stillness = false, noInteraction = true, bluetoothCar = false)
+        assertEquals(AlertBand.NOTIFY, ConfidenceScorer.band(ConfidenceScorer.score(s)))
     }
 }

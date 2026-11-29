@@ -47,8 +47,8 @@
     <string name="perm_activity_limit">इसके बिना मैनुअल ड्राइविंग मोड का उपयोग करें।</string>
 
     <string name="perm_sms">SMS भेजें (वैकल्पिक)</string>
-    <string name="perm_sms_why">प्रतिक्रिया न मिलने पर आपातकालीन संपर्कों को स्वतः SMS भेजने के लिए।</string>
-    <string name="perm_sms_limit">इसके बिना SMS ऐप में संदेश तैयार खुलेगा।</string>
+    <string name="perm_sms_why">आपातकालीन अलर्ट और Google Maps लिंक के साथ SMS ऐप तैयार खोलता है।</string>
+    <string name="perm_sms_limit">SMS ऐप में किसी को Send दबाना होगा। आप जवाब न दे पाएँ तो SMS अपने-आप नहीं जाएगा।</string>
 
     <string name="perm_call">सीधी आपातकालीन कॉल (वैकल्पिक)</string>
     <string name="perm_call_why">काउंटडाउन के बाद 112 पर स्वतः कॉल करने के लिए।</string>

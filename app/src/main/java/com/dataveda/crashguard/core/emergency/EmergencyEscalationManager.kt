@@ -204,9 +204,7 @@ class EmergencyEscalationManager @Inject constructor(
             Log.i(TAG, "Crash event ignored: emergency already in progress")
             return@withLock
         }
-        var band = event.band
-        // Passengers / non-drivers: crash escalation disabled, only a gentle check.
-        if ((role == TripRole.PASSENGER || role == TripRole.NOT_DRIVING) && band > AlertBand.NOTIFY) band = AlertBand.NOTIFY
+        val band = EscalationPolicy.effectiveBand(event.band, role)
 
         val status = device.current()
         val profile = profiles.get()
@@ -318,6 +316,15 @@ class EmergencyEscalationManager @Inject constructor(
                     incidents.update(inc.copy(status = IncidentStatus.ACTIVE, userResponse = UserResponse.NEED_HELP))
                     incidentTripId = inc.tripId
                     escalateLocked(incidentId, EscalationReason.USER_REQUESTED_HELP)
+                } else if (EscalationPolicy.softCheckTimedOutNeedsCheckIn(response) && _state.value is EmergencyState.Idle) {
+                    // Nobody answered the "Are you okay?" notification: a medium-confidence crash with an
+                    // unresponsive user must not silently close. Upgrade to the full-screen check-in
+                    // (alarm + countdown), which escalates to contacts if still unanswered.
+                    Log.i(TAG, "Soft check unanswered for $incidentId, upgrading to full-screen check-in")
+                    incidents.update(inc.copy(status = IncidentStatus.ACTIVE))
+                    incidentTripId = inc.tripId
+                    inc.tripId?.let { trips.incrementCrashAlerts(it) }
+                    startCheckIn(incidentId, inc.crashConfidence, settings.current().countdownSeconds, prepare = false)
                 } else {
                     incidents.update(
                         inc.copy(
@@ -585,6 +592,19 @@ class EmergencyEscalationManager @Inject constructor(
             return out[0]
         }
     }
+}
+
+/** Pure escalation rules, kept separate so they can be unit tested without Android. */
+object EscalationPolicy {
+    /**
+     * Passengers get the same crash response as drivers: an injured passenger needs help just as much.
+     * Only NOT_DRIVING (user says they are not in a vehicle; the trip is stopped) is capped to a soft check.
+     */
+    fun effectiveBand(band: AlertBand, role: TripRole): AlertBand =
+        if (role == TripRole.NOT_DRIVING && band > AlertBand.NOTIFY) AlertBand.NOTIFY else band
+
+    /** A soft check that times out with no answer (NONE) must upgrade to the full check-in, never resolve. */
+    fun softCheckTimedOutNeedsCheckIn(response: UserResponse): Boolean = response == UserResponse.NONE
 }
 
 fun IncidentEntity.withFix(fix: GeoFix) = copy(
