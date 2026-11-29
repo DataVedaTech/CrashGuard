@@ -114,7 +114,7 @@ fun TestSosScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Tester Mode & Sensor Lab", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.test_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
@@ -123,9 +123,9 @@ fun TestSosScreen(
                 actions = {
                     Box(modifier = Modifier.padding(end = 12.dp)) {
                         StatusPill(
-                            text = if (settings.testerMode) "TESTER MODE" else "LIVE MODE",
-                            color = if (settings.testerMode) AccentPurple else SafeGreen,
-                            icon = if (settings.testerMode) Icons.Default.Science else Icons.Default.VerifiedUser,
+                            text = "9-AXIS ACTIVE",
+                            color = SafeGreen,
+                            icon = Icons.Default.VerifiedUser,
                         )
                     }
                 }
@@ -140,40 +140,7 @@ fun TestSosScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 1. Operating Mode Switcher (LIVE MODE vs TESTER MODE)
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(
-                    1.5.dp,
-                    if (settings.testerMode) AccentPurple.copy(alpha = 0.5f) else SafeGreen.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Operating Mode",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    ModeToggleRow(
-                        testerMode = settings.testerMode,
-                        onSelectTesterMode = { vm.setTesterMode(it) },
-                        darkSurface = false,
-                    )
-                    Text(
-                        text = if (settings.testerMode) {
-                            "TESTER MODE active: Real-time hardware sensor telemetry, physical shake-to-crash testing, simulated trip mode, and synthetic crash triggers are enabled."
-                        } else {
-                            "LIVE MODE active: Production road-safety thresholds (${settings.impactThresholdG}g impact + GPS >= 15 km/h) are enforced. Demo controls are hidden from the Home screen."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            // 2. Real Hardware Sensor Live Telemetry & Physical Shake-to-Crash Test
+            // 1. Real Hardware Sensor Live Telemetry & Motion Impact Calibration
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -192,9 +159,9 @@ fun TestSosScreen(
                         ) {
                             IconBadge(Icons.Default.Sensors, tint = SafeGreen, size = 44.dp, iconSize = 24.dp)
                             Column {
-                                StatusPill(text = "REAL HARDWARE SENSORS", color = SafeGreen)
+                                StatusPill(text = "HARDWARE TELEMETRY", color = SafeGreen)
                                 Spacer(Modifier.height(2.dp))
-                                Text("Live 9-Axis Sensor Telemetry", style = MaterialTheme.typography.titleLarge)
+                                Text("Live 9-Axis Sensor Monitor", style = MaterialTheme.typography.titleLarge)
                             }
                         }
                         IconButton(onClick = { vm.resetSensorPeaks() }) {
@@ -223,7 +190,7 @@ fun TestSosScreen(
                         )
                     }
 
-                    // Physical Shake-to-Crash Toggle
+                    // Motion Impact Sensitivity Calibration
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         shape = RoundedCornerShape(14.dp),
@@ -237,12 +204,12 @@ fun TestSosScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                     Text(
-                                        text = "Arm Physical Shake-to-Crash Test",
+                                        text = "Active Motion Impact Detection",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "Shake your phone above ${settings.testerShakeThresholdG}g to trigger a real hardware-sensor crash alert.",
+                                        text = "Calibrate impact trigger threshold (${settings.testerShakeThresholdG}g) for live hardware sensor response.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -251,7 +218,6 @@ fun TestSosScreen(
                                     checked = armShakeCrash,
                                     onCheckedChange = {
                                         armShakeCrash = it
-                                        if (it && !settings.testerMode) vm.setTesterMode(true)
                                     },
                                 )
                             }

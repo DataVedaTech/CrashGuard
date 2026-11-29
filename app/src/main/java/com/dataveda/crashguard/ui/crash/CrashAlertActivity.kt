@@ -2,6 +2,7 @@ package com.dataveda.crashguard.ui.crash
 
 import android.os.Build
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
@@ -35,8 +38,11 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Emergency
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MedicalInformation
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Warning
@@ -54,9 +60,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -271,7 +281,37 @@ fun CrashCheckInScreen(
                 }
             }
 
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Bystander Guidance Banner on Check-In Screen so a passerby doesn't press "I'm Okay"
+                Surface(
+                    onClick = onNeedHelp,
+                    color = WarningAmber.copy(alpha = 0.20f),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, WarningAmber.copy(alpha = 0.65f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(Icons.Default.MedicalInformation, contentDescription = null, tint = Color(0xFFFDE68A), modifier = Modifier.size(22.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "BYSTANDER / PASSERBY? TAP HERE TO HELP",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFFFDE68A),
+                            )
+                            Text(
+                                text = "Do NOT tap 'I'm Okay' if the victim is injured. Tap here or 'NEED HELP' to view Medical Info & Call Family / 108 Ambulance.",
+                                fontSize = 11.sp,
+                                color = Color.White,
+                            )
+                        }
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -338,10 +378,44 @@ fun SosActiveScreen(
 ) {
     val context = LocalContext.current
     val contacts by vm.contacts.collectAsState()
+    val profile by vm.profile.collectAsState()
+    val sirenActive by vm.sirenActive.collectAsState()
     val incident by vm.observeIncident(state.incidentId).collectAsState(initial = null)
     val deliveries by vm.observeDeliveries(state.incidentId).collectAsState(initial = emptyList())
+    val primaryContact = contacts.firstOrNull { it.isPrimary } ?: contacts.firstOrNull()
+
+    // Offline Text-To-Speech voice helper for bystanders
+    var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+    val bystanderSpeechText = remember(profile.name, profile.bloodGroup) {
+        buildString {
+            append("Emergency! The owner of this phone")
+            if (profile.name.isNotBlank()) append(", ${profile.name},")
+            append(" has been in an accident or emergency. ")
+            if (profile.bloodGroup.isNotBlank()) append("Blood group is ${profile.bloodGroup}. ")
+            append("If you are a bystander nearby, please look at the phone screen and tap Call Family or Call 108 Ambulance.")
+        }
+    }
+
+    DisposableEffect(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                engine?.language = java.util.Locale.ENGLISH
+                ttsEngine = engine
+            }
+        }
+        onDispose {
+            runCatching {
+                engine?.stop()
+                engine?.shutdown()
+            }
+        }
+    }
 
     val quickNotes = listOf(
+        "Unsafe Cab / Auto",
+        "Being Followed",
+        "Send Police Immediately",
         stringResource(R.string.note_injured),
         stringResource(R.string.note_other_injured),
         stringResource(R.string.note_fire),
@@ -393,33 +467,209 @@ fun SosActiveScreen(
                 color = Color(0xFFCBD5E1),
             )
 
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            // Primary Dual Indian Emergency Call Row: 108 Ambulance & 100 Police
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
-                    onClick = { EmergencyCaller.call112(context) },
-                    modifier = Modifier.fillMaxWidth().height(78.dp),
-                    shape = RoundedCornerShape(22.dp),
+                    onClick = { EmergencyCaller.callAmbulance108(context) },
+                    modifier = Modifier.weight(1f).height(74.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed, contentColor = Color.White),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(26.dp))
+                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column {
+                        Text("CALL 108", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("AMBULANCE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFCDD2))
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Text(
-                        text = stringResource(R.string.sos_call_112),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.5.sp,
-                    )
+                }
+                Button(
+                    onClick = { EmergencyCaller.callPolice100(context) },
+                    modifier = Modifier.weight(1f).height(74.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E3A8A), contentColor = Color.White),
+                ) {
+                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column {
+                        Text("CALL 100", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("POLICE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBFDBFE))
+                    }
+                }
+            }
+
+            // Indian Highway & Women's Emergency Helplines Strip (1033, 1091, 181, 101)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(
+                    "1033" to "Highway Amb",
+                    "1091" to "Women Police",
+                    "181" to "Women Help",
+                    "101" to "Fire Brigade",
+                ).forEach { (num, label) ->
+                    OutlinedButton(
+                        onClick = { EmergencyCaller.callNumber(context, num) },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, EmergencyRed.copy(alpha = 0.7f)),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("CALL $num", color = Color(0xFFFF8A80), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                            Text(label, color = Color(0xFFCBD5E1), fontSize = 10.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
+
+            // BYSTANDER / PASSERBY RESCUE INSTRUCTIONS & VICTIM MEDICAL CARD
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C160B)),
+                border = BorderStroke(1.5.dp, WarningAmber),
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            IconBadge(Icons.Default.MedicalInformation, tint = WarningAmber, size = 42.dp, iconSize = 22.dp)
+                            Column {
+                                StatusPill(text = "FOR BYSTANDER / HELPER", color = WarningAmber)
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = "Found This Person? Please Help!",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White,
+                                )
+                            }
+                        }
+                    }
+
+                    // Silence Siren (without closing SOS) + Speak Instructions Aloud
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        if (sirenActive) {
+                            Button(
+                                onClick = { vm.stopDeterrentSiren() },
+                                colors = ButtonDefaults.buttonColors(containerColor = WarningAmber, contentColor = Color.Black),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Silence Siren Only", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                vm.stopDeterrentSiren()
+                                ttsEngine?.speak(bystanderSpeechText, TextToSpeech.QUEUE_FLUSH, null, "bystander_guide")
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, WarningAmber),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = Color(0xFFFDE68A), modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Speak Audio Guide", color = Color(0xFFFDE68A), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    }
+
+                    // Victim Identity & Consented Medical Card
+                    Surface(
+                        color = Color(0xFF0E131A),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color(0xFF334155)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF67E8F9), modifier = Modifier.size(18.dp))
+                                    Text(
+                                        text = profile.name.ifBlank { "Phone Owner (Victim)" },
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White,
+                                        fontSize = 15.sp,
+                                    )
+                                }
+                                if (profile.bloodGroup.isNotBlank()) {
+                                    StatusPill(text = "BLOOD: ${profile.bloodGroup}", color = EmergencyRed)
+                                }
+                            }
+                            if (profile.allergies.isNotBlank()) {
+                                Text("• Allergies: ${profile.allergies}", color = Color(0xFFFCA5A5), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            if (profile.conditions.isNotBlank()) {
+                                Text("• Medical Conditions: ${profile.conditions}", color = Color(0xFFFDE68A), fontSize = 12.sp)
+                            }
+                            if (profile.medications.isNotBlank()) {
+                                Text("• Medications: ${profile.medications}", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                            }
+                            if (profile.insurance.isNotBlank()) {
+                                Text("• Insurance: ${profile.insurance}", color = Color(0xFF93C5FD), fontSize = 12.sp)
+                            }
+                            if (profile.abhaId.isNotBlank()) {
+                                Text("• ABHA Health ID: ${profile.abhaId}", color = Color(0xFF67E8F9), fontSize = 12.sp)
+                            }
+                        }
+                    }
+
+                    // 1-Tap Call Primary Family Contact Button for Bystander
+                    if (primaryContact != null) {
+                        Button(
+                            onClick = { EmergencyCaller.dial(context, primaryContact.phone) },
+                            colors = ButtonDefaults.buttonColors(containerColor = SafeGreen, contentColor = Color.White),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().height(54.dp),
+                        ) {
+                            Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "CALL FAMILY: ${primaryContact.name.uppercase()} (${primaryContact.phone})",
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+
+                    // 3-Step Golden-Hour Bystander Instructions & Good Samaritan Law Protection
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "1. FIRST AID: Check breathing. Do NOT bend neck/spine or forcefully pull off a tight helmet unless there is a fire risk.",
+                            fontSize = 12.sp,
+                            color = Color(0xFFFef3c7),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "2. LOCATION: Call 108 Ambulance and read the GPS coordinates shown below.",
+                            fontSize = 12.sp,
+                            color = Color(0xFFFef3c7),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(top = 4.dp),
+                        ) {
+                            Icon(Icons.Default.Shield, contentDescription = null, tint = SafeGreen, modifier = Modifier.size(16.dp).padding(top = 2.dp))
+                            Text(
+                                text = "GOOD SAMARITAN LAW (INDIA): By Supreme Court order, bystanders helping accident victims are 100% legally protected from police questioning, detention, or hospital charges.",
+                                fontSize = 11.sp,
+                                color = Color(0xFF86EFAC),
+                            )
+                        }
+                    }
                 }
             }
 

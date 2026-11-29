@@ -37,8 +37,8 @@ enum class AppPermission(
         R.string.perm_sms, R.string.perm_sms_why, R.string.perm_sms_limit, false,
     ),
     CALL(
-        emptyList(),
-        R.string.perm_call, R.string.perm_call_why, R.string.perm_call_limit, false,
+        listOf(Manifest.permission.CALL_PHONE),
+        R.string.perm_call, R.string.perm_call_why, R.string.perm_call_limit, true,
     ),
     BLUETOOTH(
         listOf(Manifest.permission.BLUETOOTH_CONNECT),

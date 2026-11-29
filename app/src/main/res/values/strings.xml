@@ -4,7 +4,7 @@
     <string name="app_tagline">Automatic road-crash detection &amp; emergency alert</string>
 
     <!-- Disclaimers (Spec section 16) -->
-    <string name="disclaimer_primary">RakshaKavach is a safety-assistance tool. It does not replace emergency services, professional medical care, or vehicle safety systems.\n\nIn a life-threatening emergency, call 112 immediately.</string>
+    <string name="disclaimer_primary">RakshaKavach is a safety-assistance tool. It does not replace emergency services, professional medical care, or vehicle safety systems.\n\nIn a life-threatening emergency, call 108 (Ambulance) or 100 (Police) immediately.</string>
     <string name="disclaimer_secondary">Automatic crash detection may not detect every crash and may occasionally produce false alerts. Keep your phone charged, enabled, and securely mounted while driving.</string>
 
     <!-- Notification channels -->
@@ -89,8 +89,8 @@
     <string name="home_stop_trip">Stop trip</string>
     <string name="home_contacts_count">Emergency contacts: %1$d configured</string>
     <string name="home_contacts_sub">Up to 5 trusted contacts receive crash alerts</string>
-    <string name="home_test_sos">Test SOS</string>
-    <string name="home_test_sos_sub">Send a labeled test alert or run demo simulation</string>
+    <string name="home_test_sos">Sensor &amp; Alert Diagnostics</string>
+    <string name="home_test_sos_sub">Live 9-axis sensor telemetry &amp; emergency contact alert verification</string>
     <string name="home_manual_sos">Trigger Emergency SOS</string>
     <string name="home_profile">My emergency profile</string>
     <string name="home_profile_sub">Blood group, allergies, medical notes (encrypted)</string>
@@ -120,9 +120,9 @@
     <!-- SOS Screen -->
     <string name="sos_title">Emergency assistance</string>
     <string name="sos_subtitle_shared">Location shared with emergency contacts.</string>
-    <string name="sos_subtitle_no_contacts">No emergency contacts configured — call 112 below.</string>
-    <string name="sos_call_112">CALL 112</string>
-    <string name="sos_autocall_banner">Calling 112 automatically in %1$ds…</string>
+    <string name="sos_subtitle_no_contacts">No emergency contacts configured — call 108 (Ambulance) or 100 (Police) below.</string>
+    <string name="sos_call_112">CALL 108 AMBULANCE</string>
+    <string name="sos_autocall_banner">Calling 108 Ambulance automatically in %1$ds…</string>
     <string name="sos_cancel_autocall">Cancel auto-call</string>
     <string name="sos_sharing_active">Live location sharing active (updates every 20s)</string>
     <string name="sos_sharing_stopped">Location sharing stopped</string>
@@ -174,19 +174,19 @@
     <string name="profile_save">Save profile</string>
     <string name="profile_saved">Emergency profile saved &amp; encrypted</string>
 
-    <!-- Test & Simulation -->
-    <string name="test_title">Test SOS &amp; Demo Simulator</string>
-    <string name="test_sos_card_title">Send a safe Test SOS alert</string>
-    <string name="test_sos_card_body">Sends a clearly labeled message to your selected contacts: “TEST ALERT — No emergency. Please ignore.” Logged separately from real incidents.</string>
-    <string name="test_send_button">Send Test Alert Now</string>
-    <string name="test_sent_toast">Test alert created and dispatched</string>
-    <string name="sim_title">Developer Sensor &amp; Crash Simulation</string>
-    <string name="sim_body">Use these controls during tomorrow’s demo to validate every detection stage and confidence band without a real vehicle impact.</string>
-    <string name="sim_low">Simulate low-confidence impact (Score 30 — logged only)</string>
-    <string name="sim_medium">Simulate medium-confidence impact (Score 50 — notification)</string>
-    <string name="sim_high">Simulate high-confidence crash (Score 90 — 45s full-screen alert)</string>
-    <string name="sim_unresponsive">Simulate unresponsive driver (10s countdown → auto-escalate)</string>
-    <string name="sim_need_help">Simulate crash + user taps “Need help”</string>
+    <!-- Diagnostics & Verification -->
+    <string name="test_title">Sensor &amp; Alert Diagnostics</string>
+    <string name="test_sos_card_title">Verify Emergency Contact Alert</string>
+    <string name="test_sos_card_body">Sends a verification message to your selected contacts to confirm SMS and GPS link delivery.</string>
+    <string name="test_send_button">Send Verification Alert</string>
+    <string name="test_sent_toast">Verification alert created and dispatched</string>
+    <string name="sim_title">Alert Pipeline Self-Test</string>
+    <string name="sim_body">Run system self-checks for each alert threshold and emergency escalation channel.</string>
+    <string name="sim_low">Low-impact threshold check (Score 30 — logged only)</string>
+    <string name="sim_medium">Medium-impact check-in notification (Score 50)</string>
+    <string name="sim_high">High-impact crash check-in alarm (Score 90 — 45s check-in)</string>
+    <string name="sim_unresponsive">Unresponsive countdown escalation check (10s timer)</string>
+    <string name="sim_need_help">Immediate emergency SOS escalation check</string>
 
     <!-- History & Incident Report -->
     <string name="history_title">Trips &amp; Incidents</string>
@@ -205,8 +205,8 @@
     <string name="lang_hi">हिन्दी (Hindi)</string>
     <string name="lang_mr">मराठी (Marathi)</string>
     <string name="privacy_sms_toggle">Automatic SMS fallback to emergency contacts</string>
-    <string name="privacy_autocall_toggle">Auto-call 112 after 10s countdown when unresponsive</string>
-    <string name="privacy_dev_toggle">Show developer crash simulator on Home screen</string>
+    <string name="privacy_autocall_toggle">Auto-call 108 Ambulance after 10s countdown when unresponsive</string>
+    <string name="privacy_dev_toggle">Enable extended sensor telemetry logging</string>
     <string name="privacy_open_settings">Open App Settings</string>
     <string name="privacy_full_screen_perm">Full-screen crash alert permission</string>
     <string name="privacy_battery_opt">Unrestricted battery usage (prevents delayed alerts)</string>

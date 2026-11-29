@@ -119,6 +119,26 @@ class EmergencyEscalationManager @Inject constructor(
     private val _state = MutableStateFlow<EmergencyState>(EmergencyState.Idle)
     val state: StateFlow<EmergencyState> = _state.asStateFlow()
 
+    private val _sirenActive = MutableStateFlow(false)
+    val sirenActive: StateFlow<Boolean> = _sirenActive.asStateFlow()
+
+    fun toggleDeterrentSiren() {
+        if (_sirenActive.value) {
+            alarm.stop()
+            _sirenActive.value = false
+        } else {
+            alarm.start()
+            _sirenActive.value = true
+        }
+    }
+
+    fun stopDeterrentSiren() {
+        if (_sirenActive.value) {
+            alarm.stop()
+            _sirenActive.value = false
+        }
+    }
+
     private val mutex = Mutex()
     private val countdown = CountdownTimer(scope)
     private var softCheckJob: Job? = null
@@ -311,10 +331,19 @@ class EmergencyEscalationManager @Inject constructor(
         }
     }
 
-    /** Manual SOS from the home screen — skips the countdown. */
-    fun manualSos() {
+    /** Manual SOS from the home screen or 3-tap pocket SOS — skips the countdown and wakes lock screen. */
+    fun manualSos(initialNote: String = "", startSiren: Boolean = false) {
         scope.launch {
             mutex.withLock {
+                if (startSiren) {
+                    alarm.start()
+                    _sirenActive.value = true
+                } else {
+                    stopDeterrentSiren()
+                }
+                notifier.showSosFullScreenAlert(
+                    if (initialNote.isNotBlank()) initialNote else "Emergency SOS Activated — Sharing Live GPS"
+                )
                 when (val s = _state.value) {
                     is EmergencyState.Escalated -> launchAlertScreen()
                     is EmergencyState.CheckIn -> escalateLocked(s.incidentId, EscalationReason.USER_REQUESTED_HELP)
@@ -327,6 +356,7 @@ class EmergencyEscalationManager @Inject constructor(
                                 source = IncidentSource.MANUAL_SOS, status = IncidentStatus.ACTIVE,
                                 userResponse = UserResponse.NEED_HELP,
                                 batteryLevel = status.batteryPercent, networkType = status.networkType,
+                                notes = initialNote,
                             )
                         )
                         incidentTripId = activeTripId
@@ -480,6 +510,8 @@ class EmergencyEscalationManager @Inject constructor(
 
     private suspend fun closeLocked(markSafe: Boolean) {
         val s = _state.value as? EmergencyState.Escalated ?: return
+        stopDeterrentSiren()
+        notifier.cancelCrashAlert()
         cancelAutoCall()
         stopSharing()
         incidents.mutate(s.incidentId) {
@@ -567,18 +599,39 @@ fun IncidentEntity.toFix(): GeoFix? =
     if (latitude != null && longitude != null) GeoFix(latitude, longitude, accuracyM, locationFixTime ?: detectedAt, locationIsLastKnown) else null
 
 object EmergencyCaller {
-    const val EMERGENCY_NUMBER = "112"
+    const val AMBULANCE_NUMBER = "108"
+    const val POLICE_NUMBER = "100"
+    const val HIGHWAY_HELPLINE = "1033"
+    const val WOMEN_HELPLINE_POLICE = "1091"
+    const val WOMEN_HELPLINE_DISTRESS = "181"
+    const val FIRE_NUMBER = "101"
+    const val EMERGENCY_NUMBER = AMBULANCE_NUMBER
 
-    /** Opens the emergency dialer pre-filled with 112 (no restricted CALL_PHONE permission required). */
-    fun call112(context: Context) {
-        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$EMERGENCY_NUMBER"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }
-    }
-
-    fun dial(context: Context, phone: String) {
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    /**
+     * Places the call directly via ACTION_CALL when CALL_PHONE is granted.
+     * Falls back to ACTION_DIAL if the OS or permission restricts direct calling.
+     */
+    fun callNumber(context: Context, phone: String) {
+        val clean = phone.filter { it.isDigit() || it == '+' }
+        if (clean.isEmpty()) return
+        val uri = Uri.fromParts("tel", clean, null)
+        val hasCallPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+        if (hasCallPerm) {
+            val callIntent = Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(callIntent) }.isSuccess) return
         }
+        val dialIntent = Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(dialIntent) }
     }
+
+    /** Primary emergency call in India: 108 Ambulance. */
+    fun call112(context: Context) = callNumber(context, AMBULANCE_NUMBER)
+    fun callAmbulance108(context: Context) = callNumber(context, AMBULANCE_NUMBER)
+    fun callPolice100(context: Context) = callNumber(context, POLICE_NUMBER)
+    fun callHighway1033(context: Context) = callNumber(context, HIGHWAY_HELPLINE)
+    fun callWomenPolice1091(context: Context) = callNumber(context, WOMEN_HELPLINE_POLICE)
+    fun callWomenDistress181(context: Context) = callNumber(context, WOMEN_HELPLINE_DISTRESS)
+    fun callFire101(context: Context) = callNumber(context, FIRE_NUMBER)
+
+    fun dial(context: Context, phone: String) = callNumber(context, phone)
 }

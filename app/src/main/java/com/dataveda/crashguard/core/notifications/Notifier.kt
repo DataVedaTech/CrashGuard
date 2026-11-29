@@ -141,6 +141,38 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
 
     fun cancelCrashAlert() = nm.cancel(ID_CRASH)
 
+    /** Wakes the locked screen and launches CrashAlertActivity in Active SOS mode (for 3-tap pocket SOS). */
+    fun showSosFullScreenAlert(subtitle: String = "Women's Safety 3-Tap Pocket SOS Activated — Sharing Live GPS") {
+        if (!canNotify()) return
+        val full = crashAlertActivityIntent()
+        val n = NotificationCompat.Builder(context, CH_CRASH)
+            .setSmallIcon(R.drawable.ic_stat_shield)
+            .setContentTitle("RAKSHAKAVACH EMERGENCY SOS ACTIVE")
+            .setContentText(subtitle)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setColor(ContextCompat.getColor(context, R.color.cg_emergency))
+            .setContentIntent(full)
+            .setFullScreenIntent(full, true)
+            .build()
+        nm.notify(ID_CRASH, n)
+    }
+
+    /** Foreground notification keeping the accelerometer active while the phone is locked in a pocket. */
+    fun womenShieldNotification(): Notification =
+        NotificationCompat.Builder(context, CH_TRIP)
+            .setSmallIcon(R.drawable.ic_stat_shield)
+            .setContentTitle("RakshaKavach Women's Safety Shield Armed")
+            .setContentText("Tap phone forcefully 3 times within 1s (even locked in pocket) for SOS")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(openAppIntent())
+            .build()
+
     fun sharingNotification(): Notification =
         NotificationCompat.Builder(context, CH_SOS)
             .setSmallIcon(R.drawable.ic_stat_shield)

@@ -131,13 +131,11 @@ class TripMonitoringService : LifecycleService() {
             sensors.start(
                 onAccel = { t, x, y, z ->
                     e.onAccelerometer(t, x, y, z)
-                    if (cfg.testerMode || mode == TripMode.SIMULATED) {
-                        val g = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()) / CrashDetectionEngine.GRAVITY
-                        if (g >= cfg.testerShakeThresholdG.toDouble() && t - lastShakeCrashAt > 8_000L) {
-                            lastShakeCrashAt = t
-                            val peakDps = sensors.telemetry.value.peakGyroDps
-                            lifecycleScope.launch { escalation.onHardwareShakeCrash(g, peakDps) }
-                        }
+                    val g = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()) / CrashDetectionEngine.GRAVITY
+                    if (g >= cfg.testerShakeThresholdG.toDouble() && t - lastShakeCrashAt > 8_000L) {
+                        lastShakeCrashAt = t
+                        val peakDps = sensors.telemetry.value.peakGyroDps
+                        lifecycleScope.launch { escalation.onHardwareShakeCrash(g, peakDps) }
                     }
                 },
                 onGyro = { t, x, y, z -> e.onGyroscope(t, x, y, z) },

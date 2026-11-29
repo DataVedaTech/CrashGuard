@@ -49,7 +49,7 @@ object AlertMessageBuilder {
         if (notes.isNotBlank()) appendLine("Notes: $notes")
         appendLine()
         appendLine("Location updates will follow by SMS while sharing is active.")
-        appendLine("If they do not respond, call 112.")
+        appendLine("If they do not respond, call 108 (Ambulance) or 100 (Police).")
         appendLine()
         append("This is an automated alert from RakshaKavach.")
     }

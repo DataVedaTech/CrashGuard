@@ -112,9 +112,9 @@
 
     <string name="sos_title">आपातकालीन सहायता</string>
     <string name="sos_subtitle_shared">आपातकालीन संपर्कों के साथ लोकेशन साझा की गई।</string>
-    <string name="sos_subtitle_no_contacts">कोई संपर्क नहीं जुड़ा — नीचे 112 पर कॉल करें।</string>
-    <string name="sos_call_112">112 पर कॉल करें</string>
-    <string name="sos_autocall_banner">%1$d सेकंड में 112 पर स्वतः कॉल हो रही है…</string>
+    <string name="sos_subtitle_no_contacts">कोई संपर्क नहीं जुड़ा — नीचे 108 (एम्बुलेंस) या 100 (पुलिस) पर कॉल करें।</string>
+    <string name="sos_call_112">108 एम्बुलेंस कॉल करें</string>
+    <string name="sos_autocall_banner">%1$d सेकंड में 108 एम्बुलेंस पर स्वतः कॉल हो रही है…</string>
     <string name="sos_cancel_autocall">ऑटो-कॉल रद्द करें</string>
     <string name="sos_sharing_active">लाइव लोकेशन शेयरिंग सक्रिय है</string>
     <string name="sos_sharing_stopped">लोकेशन शेयरिंग बंद</string>
@@ -164,18 +164,18 @@
     <string name="profile_save">प्रोफ़ाइल सहेजें</string>
     <string name="profile_saved">प्रोफ़ाइल सहेजी और एन्क्रिप्ट की गई</string>
 
-    <string name="test_title">टेस्ट SOS और डेमो सिम्युलेटर</string>
-    <string name="test_sos_card_title">सुरक्षित टेस्ट SOS अलर्ट भेजें</string>
-    <string name="test_sos_card_body">चयनित संपर्कों को स्पष्ट संदेश भेजता है: “TEST ALERT — No emergency. Please ignore.”</string>
-    <string name="test_send_button">अभी टेस्ट अलर्ट भेजें</string>
-    <string name="test_sent_toast">टेस्ट अलर्ट भेजा गया</string>
-    <string name="sim_title">डेवलपर क्रैश सिम्युलेशन</string>
-    <string name="sim_body">डेमो के दौरान विभिन्न दुर्घटना स्तरों का परीक्षण करें।</string>
-    <string name="sim_low">कम-विश्वास झटका (स्कोर 30 — केवल लॉग)</string>
-    <string name="sim_medium">मध्यम-विश्वास झटका (स्कोर 50 — सूचना)</string>
-    <string name="sim_high">उच्च-विश्वास दुर्घटना (स्कोर 90 — 45s फुल-स्क्रीन अलर्ट)</string>
-    <string name="sim_unresponsive">अचेत ड्राइवर सिम्युलेशन (10s काउंटडाउन → स्वतः अलर्ट)</string>
-    <string name="sim_need_help">दुर्घटना + “मदद चाहिए” सिम्युलेशन</string>
+    <string name="test_title">सेंसर और अलर्ट डायग्नोस्टिक्स</string>
+    <string name="test_sos_card_title">आपातकालीन संपर्क अलर्ट सत्यापित करें</string>
+    <string name="test_sos_card_body">चयनित संपर्कों को सत्यापन संदेश भेजता है।</string>
+    <string name="test_send_button">सत्यापन अलर्ट भेजें</string>
+    <string name="test_sent_toast">सत्यापन अलर्ट भेजा गया</string>
+    <string name="sim_title">अलर्ट प्रणाली सेल्फ-टेस्ट</string>
+    <string name="sim_body">प्रत्येक अलर्ट स्तर और आपातकालीन चैनल की प्रणाली जाँच करें।</string>
+    <string name="sim_low">कम-तीव्रता झटका जाँच (स्कोर 30 — केवल लॉग)</string>
+    <string name="sim_medium">मध्यम-तीव्रता सूचना जाँच (स्कोर 50)</string>
+    <string name="sim_high">उच्च-तीव्रता दुर्घटना अलार्म जाँच (स्कोर 90 — 45s अलर्ट)</string>
+    <string name="sim_unresponsive">10s काउंटडाउन स्वतः अलर्ट जाँच</string>
+    <string name="sim_need_help">त्वरित आपातकालीन SOS जाँच</string>
 
     <string name="history_title">यात्राएँ और घटनाएँ</string>
     <string name="history_tab_incidents">घटनाएँ</string>

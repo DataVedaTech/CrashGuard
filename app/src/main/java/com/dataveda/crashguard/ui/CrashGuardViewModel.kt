@@ -9,6 +9,7 @@ import com.dataveda.crashguard.core.emergency.AlertDispatcher
 import com.dataveda.crashguard.core.emergency.EmergencyEscalationManager
 import com.dataveda.crashguard.core.emergency.EmergencyState
 import com.dataveda.crashguard.core.emergency.IncidentReportExporter
+import com.dataveda.crashguard.core.emergency.IncidentService
 import com.dataveda.crashguard.core.sensors.LiveSensorTelemetry
 import com.dataveda.crashguard.core.sensors.SensorMonitor
 import com.dataveda.crashguard.core.sensors.SimulationLevel
@@ -30,15 +31,19 @@ import com.dataveda.crashguard.domain.models.EmergencyProfile
 import com.dataveda.crashguard.domain.models.TripRole
 import com.dataveda.crashguard.domain.models.UserResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class CrashGuardViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     private val settingsRepo: SettingsRepository,
     private val contactRepo: ContactRepository,
     private val profileRepo: ProfileRepository,
@@ -69,6 +74,65 @@ class CrashGuardViewModel @Inject constructor(
     val tripState: StateFlow<TripState> = tripManager.state
     val emergencyState: StateFlow<EmergencyState> = escalation.state
     val sensorTelemetry: StateFlow<LiveSensorTelemetry> = sensors.telemetry
+    val sirenActive: StateFlow<Boolean> = escalation.sirenActive
+
+    private val _womenSafetyShakeArmed = MutableStateFlow(false)
+    val womenSafetyShakeArmed: StateFlow<Boolean> = _womenSafetyShakeArmed.asStateFlow()
+
+    private val _pocketTapForceG = MutableStateFlow(1.65f)
+    val pocketTapForceG: StateFlow<Float> = _pocketTapForceG.asStateFlow()
+
+    /**
+     * Tracks whether the mandatory Emergency & Insurance Setup popup has been confirmed during this app launch.
+     * Starts false on every fresh app launch so the popup appears every time the user enters the application.
+     */
+    private val _mandatoryPopupDismissedThisSession = MutableStateFlow(false)
+    val mandatoryPopupDismissedThisSession: StateFlow<Boolean> = _mandatoryPopupDismissedThisSession.asStateFlow()
+
+    fun dismissMandatoryPopupForSession() {
+        _mandatoryPopupDismissedThisSession.value = true
+    }
+
+    fun reopenMandatoryPopup() {
+        _mandatoryPopupDismissedThisSession.value = false
+    }
+
+    fun setPocketTapForceG(forceG: Float) {
+        _pocketTapForceG.value = forceG
+        if (_womenSafetyShakeArmed.value) {
+            armTripleTapDetector(forceG.toDouble())
+        }
+    }
+
+    fun setWomenSafetyShakeArmed(armed: Boolean) {
+        _womenSafetyShakeArmed.value = armed
+        if (armed) {
+            runCatching { IncidentService.startWomenShield(appContext) }
+            armTripleTapDetector(_pocketTapForceG.value.toDouble())
+        } else {
+            if (escalation.state.value !is EmergencyState.Escalated) {
+                runCatching { IncidentService.stop(appContext) }
+            }
+            sensors.stopLiveInspector()
+        }
+    }
+
+    private fun armTripleTapDetector(forceG: Double) {
+        sensors.startLiveInspector(
+            tripleTapForceG = forceG,
+            onTripleTapSos = {
+                escalation.manualSos(
+                    initialNote = "WOMEN SAFETY SOS: 3x Forceful Pocket Tap Activated",
+                    startSiren = true,
+                )
+            },
+        )
+    }
+
+    fun toggleDeterrentSiren() = escalation.toggleDeterrentSiren()
+    fun stopDeterrentSiren() = escalation.stopDeterrentSiren()
+    fun triggerWomenSafetySos(note: String = "WOMEN SAFETY SOS: Need immediate help / unsafe commute") =
+        escalation.manualSos(note, startSiren = true)
 
     val hasAccelerometer: Boolean get() = sensors.hasAccelerometer
     val hasGyroscope: Boolean get() = sensors.hasGyroscope

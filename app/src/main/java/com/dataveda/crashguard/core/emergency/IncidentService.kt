@@ -14,8 +14,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 /**
- * Foreground service that keeps the process alive and visible while live location is being shared
- * during an active incident. The location loop itself lives in [EmergencyEscalationManager].
+ * Foreground service that keeps the process alive and prevents CPU/sensor suspension during:
+ * 1) Active incident live GPS location sharing ([ACTION_SHARING]).
+ * 2) Women's Safety Pocket 3-Tap Shield monitoring while the screen is locked and in the pocket ([ACTION_WOMEN_SHIELD]).
  */
 @AndroidEntryPoint
 class IncidentService : Service() {
@@ -25,6 +26,8 @@ class IncidentService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val isWomenShield = intent?.action == ACTION_WOMEN_SHIELD
+        val notif = if (isWomenShield) notifier.womenShieldNotification() else notifier.sharingNotification()
         try {
             val fgsType = if (Build.VERSION.SDK_INT >= 34) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
@@ -32,19 +35,31 @@ class IncidentService : Service() {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
             } else 0
             ServiceCompat.startForeground(
-                this, Notifier.ID_SHARING, notifier.sharingNotification(),
+                this, Notifier.ID_SHARING, notif,
                 fgsType,
             )
         } catch (e: Exception) {
             Log.w("IncidentService", "startForeground failed", e)
             stopSelf()
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     companion object {
+        const val ACTION_SHARING = "com.dataveda.crashguard.ACTION_SHARING"
+        const val ACTION_WOMEN_SHIELD = "com.dataveda.crashguard.ACTION_WOMEN_SHIELD"
+
         fun start(context: Context) =
-            ContextCompat.startForegroundService(context, Intent(context, IncidentService::class.java))
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, IncidentService::class.java).setAction(ACTION_SHARING)
+            )
+
+        fun startWomenShield(context: Context) =
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, IncidentService::class.java).setAction(ACTION_WOMEN_SHIELD)
+            )
 
         fun stop(context: Context) = context.stopService(Intent(context, IncidentService::class.java))
     }
