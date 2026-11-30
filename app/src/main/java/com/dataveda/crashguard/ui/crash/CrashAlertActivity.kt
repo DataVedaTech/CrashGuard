@@ -401,7 +401,8 @@ fun SosActiveScreen(
             append(" has been in an accident or emergency. ")
             if (profile.bloodGroup.isNotBlank()) append("Blood group is ${profile.bloodGroup}. ")
             append("If you are a bystander, call 112 now. Then follow the first-aid steps on this screen. ")
-            append("If the person is not breathing normally, start CPR: push hard and fast in the centre of the chest, two pushes every second, and do not stop until help arrives.")
+            append("If the person is not breathing normally, start CPR: push hard and fast in the centre of the chest, two pushes every second, and do not stop until help arrives. ")
+            append("If you are trained, also check for a pulse in the neck, for no more than ten seconds. If you are not trained, do not stop to check for a pulse.")
         }
     }
 

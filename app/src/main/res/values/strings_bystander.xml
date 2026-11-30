@@ -38,12 +38,13 @@
     <string-array name="bystander_s4_points">
         <item>Airway: if the person is unconscious, gently lift the chin and tilt the head back to open the airway. Do NOT tilt the head if a neck or spine injury is possible.</item>
         <item>Breathing: look at the chest, listen and feel for breath for up to 10 seconds. Gasping is not normal breathing.</item>
-        <item>Not breathing normally: start CPR now (next card).</item>
+        <item>Neck pulse (only if you are trained, e.g. doctor, nurse or certified first-aider): at the same time as checking breathing, feel for the pulse in the neck beside the windpipe, for no more than 10 seconds.</item>
+        <item>No normal breathing (and, if you are trained, no definite pulse in the neck): start CPR now (next card). Not trained? Do not check for a pulse. No normal breathing is enough to start CPR.</item>
         <item>Breathing but unconscious: use the recovery position (card 6).</item>
         <item>Bleeding: look for heavy bleeding and stop it (card 7).</item>
     </string-array>
     <string-array name="bystander_s5_points">
-        <item>1. Check: tap the shoulders and shout. If there is no normal breathing within 10 seconds, start CPR straight away.</item>
+        <item>1. Check: tap the shoulders and shout. Look for normal breathing for up to 10 seconds. If you are trained, feel for the pulse in the neck beside the windpipe at the same time. No normal breathing and no definite pulse: start CPR straight away. Not trained? Do not check for a pulse. No normal breathing is enough to start CPR.</item>
         <item>2. Call 112 on speaker, or ask someone to call. Ask someone to find an AED (defibrillator).</item>
         <item>3. Lay the person flat on their back on a firm surface. Kneel beside their chest.</item>
         <item>4. Rider wearing a helmet: remove it only because CPR is needed, with two people. One person holds the head and neck still and in line while the other slides the helmet off.</item>
@@ -60,7 +61,7 @@
         <item>Use this when the person is unconscious but breathing normally.</item>
         <item>Roll them onto their side, with the head tilted slightly back so the airway stays clear.</item>
         <item>If a neck or spine injury is possible, move them as little as possible and keep the head, neck and body in a straight line.</item>
-        <item>Keep checking their breathing until help arrives. If breathing stops, start CPR (card 5).</item>
+        <item>Keep checking their breathing until help arrives. If breathing stops (and, if you are trained, there is no definite pulse in the neck), start CPR (card 5).</item>
     </string-array>
     <string-array name="bystander_s7_points">
         <item>Press firmly and directly on the wound with a clean cloth or gauze. Keep pressing.</item>

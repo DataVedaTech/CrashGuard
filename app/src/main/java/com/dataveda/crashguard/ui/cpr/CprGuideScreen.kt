@@ -118,10 +118,12 @@ fun CprGuideScreen(onBack: () -> Unit) {
                 CprPhase.CHECK_RESPONSIVE -> InstructionCard(
                     "Step 1: Check responsiveness",
                     "Make sure the scene is safe: fast traffic, fire, exposed wires. Tap the person's shoulders and shout \"Are you OK?\". " +
-                        "Look, listen and feel for normal breathing for no more than 10 seconds. Gasping is not normal breathing.",
+                        "Look, listen and feel for normal breathing for no more than 10 seconds. Gasping is not normal breathing. " +
+                        "If you are trained, feel for the pulse in the neck beside the windpipe at the same time: no normal breathing " +
+                        "and no definite pulse means start CPR. Not trained? Do not check for a pulse. No normal breathing is enough.",
                 ) {
                     Button(onClick = { state = state.copy(phase = CprPhase.CALL_HELP) }, Modifier.fillMaxWidth()) {
-                        Text("Not responding / not breathing normally")
+                        Text("Not responding / not breathing normally / no pulse")
                     }
                 }
                 CprPhase.CALL_HELP -> InstructionCard(
