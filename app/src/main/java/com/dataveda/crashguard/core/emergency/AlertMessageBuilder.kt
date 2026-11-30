@@ -32,14 +32,14 @@ object AlertMessageBuilder {
         notes: String = "",
         tz: TimeZone = TimeZone.getDefault(),
     ): String = buildString {
-        appendLine(if (reason == EscalationReason.MANUAL_SOS) "RAKSHAKAVACH SOS ALERT" else "RAKSHAKAVACH EMERGENCY ALERT")
+        appendLine(if (reason == EscalationReason.MANUAL_SOS) "ASHA ATLS SOS ALERT" else "ASHA ATLS EMERGENCY ALERT")
         appendLine()
         appendLine(
             if (reason == EscalationReason.MANUAL_SOS) "An emergency SOS was triggered."
             else "A possible road crash was detected."
         )
         appendLine()
-        appendLine("Name: ${profile.name.ifBlank { "RakshaKavach user" }}")
+        appendLine("Name: ${profile.name.ifBlank { "Asha ATLS user" }}")
         appendLine("Time: ${timestamp(detectedAt, tz)}")
         appendLine("Location: ${locationLine(fix, tz)}")
         appendLine("Status: ${statusText(reason)}")
@@ -51,21 +51,21 @@ object AlertMessageBuilder {
         appendLine("Location updates will follow by SMS while sharing is active.")
         appendLine("If they do not respond, call 108 (Ambulance) or 100 (Police).")
         appendLine()
-        append("This is an automated alert from RakshaKavach.")
+        append("This is an automated alert from Asha ATLS.")
     }
 
     fun locationUpdate(profile: EmergencyProfile, fix: GeoFix, tz: TimeZone = TimeZone.getDefault()): String =
-        "RAKSHAKAVACH LOCATION UPDATE\n${profile.name.ifBlank { "RakshaKavach user" }}: ${fix.mapsLink}\n" +
+        "ASHA ATLS LOCATION UPDATE\n${profile.name.ifBlank { "Asha ATLS user" }}: ${fix.mapsLink}\n" +
             "As of ${timestamp(fix.timeMillis, tz)}"
 
     fun safe(profile: EmergencyProfile, now: Long, tz: TimeZone = TimeZone.getDefault()): String =
-        "RAKSHAKAVACH UPDATE\n${profile.name.ifBlank { "RakshaKavach user" }} has marked themselves SAFE " +
+        "ASHA ATLS UPDATE\n${profile.name.ifBlank { "Asha ATLS user" }} has marked themselves SAFE " +
             "at ${timestamp(now, tz)}. Location sharing has stopped."
 
     fun test(profile: EmergencyProfile, now: Long, fix: GeoFix?, tz: TimeZone = TimeZone.getDefault()): String = buildString {
         appendLine(TEST_BANNER)
         appendLine()
-        appendLine("This is how a RakshaKavach emergency alert from ${profile.name.ifBlank { "this user" }} will look.")
+        appendLine("This is how a Asha ATLS emergency alert from ${profile.name.ifBlank { "this user" }} will look.")
         appendLine("Time: ${timestamp(now, tz)}")
         appendLine("Location: ${locationLine(fix, tz)}")
         appendLine()

@@ -199,7 +199,7 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Image(
                             painter = painterResource(id = R.drawable.app_logo),
-                            contentDescription = "RakshaKavach Logo",
+                            contentDescription = "Asha ATLS Logo",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .size(38.dp)
@@ -422,14 +422,14 @@ fun HomeScreen(
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.app_logo),
-                                            contentDescription = "RakshaKavach Logo",
+                                            contentDescription = "Asha ATLS Logo",
                                             contentScale = ContentScale.Fit,
                                             modifier = Modifier.size(46.dp),
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = profile.name.ifBlank { "RakshaKavach User" },
+                                            text = profile.name.ifBlank { "Asha ATLS User" },
                                             style = MaterialTheme.typography.titleLarge,
                                             color = Color.White,
                                         )
@@ -696,7 +696,7 @@ fun HomeScreen(
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.app_logo),
-                                contentDescription = "RakshaKavach Logo",
+                                contentDescription = "Asha ATLS Logo",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .size(32.dp)
@@ -781,7 +781,7 @@ fun HomeScreen(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Shield, contentDescription = null, tint = SafetyTeal)
-                            Text("RakshaKavach Safety Guide", fontWeight = FontWeight.ExtraBold)
+                            Text("Asha ATLS Safety Guide", fontWeight = FontWeight.ExtraBold)
                         }
                     },
                     text = {

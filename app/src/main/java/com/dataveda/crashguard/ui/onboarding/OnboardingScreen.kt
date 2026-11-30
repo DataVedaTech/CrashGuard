@@ -153,7 +153,7 @@ fun OnboardingScreen(
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.app_logo),
-                                    contentDescription = "RakshaKavach Logo",
+                                    contentDescription = "Asha ATLS Logo",
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier.size(60.dp),
                                 )
@@ -252,7 +252,7 @@ fun OnboardingScreen(
                             icon = Icons.Default.Lock,
                             accent = AccentIndigo,
                             title = "Zero Camera or Microphone Access",
-                            body = "RakshaKavach uses motion sensors and trip GPS only—never recording video or audio.",
+                            body = "Asha ATLS uses motion sensors and trip GPS only—never recording video or audio.",
                         )
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

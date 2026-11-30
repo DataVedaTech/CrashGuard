@@ -147,7 +147,7 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
         val full = crashAlertActivityIntent()
         val n = NotificationCompat.Builder(context, CH_CRASH)
             .setSmallIcon(R.drawable.ic_stat_shield)
-            .setContentTitle("RAKSHAKAVACH EMERGENCY SOS ACTIVE")
+            .setContentTitle("ASHA ATLS EMERGENCY SOS ACTIVE")
             .setContentText(subtitle)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -164,7 +164,7 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
     fun womenShieldNotification(): Notification =
         NotificationCompat.Builder(context, CH_TRIP)
             .setSmallIcon(R.drawable.ic_stat_shield)
-            .setContentTitle("RakshaKavach Women's Safety Shield Armed")
+            .setContentTitle("Asha ATLS Women's Safety Shield Armed")
             .setContentText("Tap phone forcefully 3 times within 1s (even locked in pocket) for SOS")
             .setOngoing(true)
             .setOnlyAlertOnce(true)

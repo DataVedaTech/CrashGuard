@@ -1,6 +1,6 @@
-# RakshaKavach (रक्षाकवच) — Road Crash Detection & Emergency SOS
+# Asha ATLS: Last Hour Saving Application — Road Crash Detection & Emergency SOS
 
-**RakshaKavach** (**रक्षाकवच**) is a privacy-first, on-device Android road-crash detection and emergency SOS safety application designed for Indian roads (supporting emergency helpline **112**, offline SMS fallback, and **English**, **Hindi (हिंदी)**, and **Marathi (मराठी)** localization).
+**Asha ATLS: Last Hour Saving Application** is a privacy-first, on-device Android road-crash detection and emergency SOS safety application designed for Indian roads (supporting emergency helpline **112**, offline SMS fallback, and **English**, **Hindi (हिंदी)**, and **Marathi (मराठी)** localization).
 
 ---
 
@@ -42,7 +42,7 @@
   - Live 9-axis hardware accelerometer/gyroscope telemetry (`Current G`, `Peak G`, `Gyro Peak`)
   - Armable **Physical Shake-to-Crash Hardware Test** ($1.8\,g$, $2.2\,g$, $3.0\,g$, $4.5\,g$)
   - Simulated driving trip bypass
-  - Safe Test SOS alerts (`TEST ALERT from RakshaKavach — No emergency. Please ignore.`)
+  - Safe Test SOS alerts (`TEST ALERT from Asha ATLS — No emergency. Please ignore.`)
   - Synthetic crash scenario triggers (High-Speed Impact, Rollover, Phone Drop Rejection, Low-Speed Rejection)
 
 ### 6. Privacy-First & Hardware-Encrypted Medical Profile

@@ -133,7 +133,7 @@ class SensorMonitor @Inject constructor(@ApplicationContext private val context:
         // Hold PARTIAL_WAKE_LOCK when Women's Safety 3-Tap is armed so sensors stay active when screen is locked in pocket
         if (tripleTapForceG != null && onTripleTapSos != null) {
             runCatching {
-                val wl = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RakshaKavach::PocketTapLock")
+                val wl = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AshaATLS::PocketTapLock")
                 wl.setReferenceCounted(false)
                 wl.acquire(12 * 60 * 60 * 1000L) // up to 12 hours
                 pocketWakeLock = wl
@@ -264,7 +264,7 @@ class SensorMonitor @Inject constructor(@ApplicationContext private val context:
         runCatching {
             val wl = powerManager.newWakeLock(
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                "RakshaKavach::PocketSosScreenWake"
+                "AshaATLS::PocketSosScreenWake"
             )
             wl.acquire(10_000L)
         }
