@@ -119,11 +119,11 @@ fun CprGuideScreen(onBack: () -> Unit) {
                     "Step 1: Check responsiveness",
                     "Make sure the scene is safe: fast traffic, fire, exposed wires. Tap the person's shoulders and shout \"Are you OK?\". " +
                         "Look, listen and feel for normal breathing for no more than 10 seconds. Gasping is not normal breathing. " +
-                        "If you are trained, feel for the pulse in the neck beside the windpipe at the same time: no normal breathing " +
-                        "and no definite pulse means start CPR. Not trained? Do not check for a pulse. No normal breathing is enough.",
+                        "At the same time, feel for a pulse with two fingers on the side of the neck beside the windpipe. " +
+                        "No normal breathing and no pulse: start CPR. If you are not sure whether you can feel a pulse, start CPR.",
                 ) {
                     Button(onClick = { state = state.copy(phase = CprPhase.CALL_HELP) }, Modifier.fillMaxWidth()) {
-                        Text("Not responding / not breathing normally / no pulse")
+                        Text("No breathing and no pulse – start CPR")
                     }
                 }
                 CprPhase.CALL_HELP -> InstructionCard(
@@ -179,8 +179,8 @@ fun CprGuideScreen(onBack: () -> Unit) {
                 Text(
                     "AED tip: As soon as an AED arrives, switch it on and follow its voice prompts. Attach pads to bare chest, " +
                         "stand clear during analysis/shock, then resume compressions immediately. Continue CPR until help " +
-                        "arrives or the person shows signs of life (breathes normally, moves, opens eyes). If they start breathing " +
-                        "normally, roll them onto their side (recovery position) and keep checking their breathing.",
+                        "arrives or the person shows signs of life (breathes normally, has a pulse, moves, opens eyes). If they start breathing " +
+                        "normally and have a pulse, roll them onto their side (recovery position) and keep checking their breathing and pulse.",
                     Modifier.padding(12.dp),
                 )
             }

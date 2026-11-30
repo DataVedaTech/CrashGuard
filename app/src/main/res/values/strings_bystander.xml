@@ -8,7 +8,7 @@
     <string name="bystander_guide_back">Back to SOS</string>
     <string name="bystander_guide_sos_active">SOS is still active. Alerts and live location continue.</string>
     <string name="bystander_guide_speak">Read aloud</string>
-    <string name="bystander_cpr_quick">NOT BREATHING? START GUIDED CPR</string>
+    <string name="bystander_cpr_quick">NO BREATHING, NO PULSE? START GUIDED CPR</string>
     <string name="bystander_cpr_open">OPEN GUIDED CPR (BEEP + COUNTER)</string>
     <string name="bystander_s1_title">Make the scene safe first</string>
     <string name="bystander_s2_title">Call 112 and give details</string>
@@ -16,9 +16,9 @@
     <string name="bystander_s2_location_missing">Location not found yet. Describe the nearest landmark, road name or kilometre stone.</string>
     <string name="bystander_s2_call_family">CALL FAMILY: %1$s</string>
     <string name="bystander_s3_title">Victim’s medical information</string>
-    <string name="bystander_s4_title">Check airway, breathing and bleeding</string>
-    <string name="bystander_s5_title">Not breathing normally? Start CPR now</string>
-    <string name="bystander_s6_title">Unconscious but breathing: recovery position</string>
+    <string name="bystander_s4_title">Check airway, breathing, pulse and bleeding</string>
+    <string name="bystander_s5_title">No breathing and no pulse? Start CPR now</string>
+    <string name="bystander_s6_title">Unconscious but breathing, with a pulse: recovery position</string>
     <string name="bystander_s7_title">Stop the bleeding</string>
     <string name="bystander_s8_title">Helmets and seatbelts</string>
     <string name="bystander_s9_title">Comfort them and note the time</string>
@@ -32,19 +32,19 @@
     </string-array>
     <string-array name="bystander_s2_points">
         <item>Call 112 (button at the bottom of this screen). Use speaker so your hands stay free.</item>
-        <item>Tell the operator: the exact location, how many people are injured, and their condition (are they breathing? are they bleeding?).</item>
+        <item>Tell the operator: the exact location, how many people are injured, and their condition (are they breathing? do they have a pulse? are they bleeding?).</item>
         <item>Ask other people to help: bring a clean cloth, direct traffic away, and wait at the road to guide the ambulance.</item>
     </string-array>
     <string-array name="bystander_s4_points">
         <item>Airway: if the person is unconscious, gently lift the chin and tilt the head back to open the airway. Do NOT tilt the head if a neck or spine injury is possible.</item>
         <item>Breathing: look at the chest, listen and feel for breath for up to 10 seconds. Gasping is not normal breathing.</item>
-        <item>Neck pulse (only if you are trained, e.g. doctor, nurse or certified first-aider): at the same time as checking breathing, feel for the pulse in the neck beside the windpipe, for no more than 10 seconds.</item>
-        <item>No normal breathing (and, if you are trained, no definite pulse in the neck): start CPR now (next card). Not trained? Do not check for a pulse. No normal breathing is enough to start CPR.</item>
-        <item>Breathing but unconscious: use the recovery position (card 6).</item>
+        <item>Pulse: at the same time, place two fingers on the side of the neck, in the groove beside the windpipe, and feel for a pulse for no more than 10 seconds.</item>
+        <item>No normal breathing and no pulse: start CPR now (next card). If you are not sure whether you can feel a pulse, start CPR.</item>
+        <item>Breathing normally and has a pulse, but unconscious: use the recovery position (card 6).</item>
         <item>Bleeding: look for heavy bleeding and stop it (card 7).</item>
     </string-array>
     <string-array name="bystander_s5_points">
-        <item>1. Check: tap the shoulders and shout. Look for normal breathing for up to 10 seconds. If you are trained, feel for the pulse in the neck beside the windpipe at the same time. No normal breathing and no definite pulse: start CPR straight away. Not trained? Do not check for a pulse. No normal breathing is enough to start CPR.</item>
+        <item>1. Check: tap the shoulders and shout. Look for normal breathing and, at the same time, feel for a pulse with two fingers on the side of the neck beside the windpipe, for no more than 10 seconds. No normal breathing and no pulse: start CPR straight away. If you are not sure whether you can feel a pulse, start CPR.</item>
         <item>2. Call 112 on speaker, or ask someone to call. Ask someone to find an AED (defibrillator).</item>
         <item>3. Lay the person flat on their back on a firm surface. Kneel beside their chest.</item>
         <item>4. Rider wearing a helmet: remove it only because CPR is needed, with two people. One person holds the head and neck still and in line while the other slides the helmet off.</item>
@@ -55,13 +55,13 @@
         <item>9. Trained: after every 30 pushes give 2 rescue breaths. Tilt the head, lift the chin, pinch the nose, seal your mouth over theirs and blow for 1 second, watching the chest rise. If a neck or spine injury is possible, do not tilt the head: continue hands-only CPR.</item>
         <item>10. If someone else can help, swap every 2 minutes so the pushes stay strong. Swap quickly.</item>
         <item>11. When an AED arrives: switch it on and follow its voice instructions. Stick the pads on the bare chest. Nobody touches the person while it checks or gives a shock. Restart pushes immediately after.</item>
-        <item>12. Do not stop until help arrives or the person shows signs of life (breathes normally, moves, opens eyes). If they start breathing normally, put them in the recovery position and keep checking their breathing.</item>
+        <item>12. Do not stop until help arrives or the person shows signs of life (breathes normally, has a pulse, moves, opens eyes). If they start breathing normally and have a pulse, put them in the recovery position and keep checking their breathing and pulse.</item>
     </string-array>
     <string-array name="bystander_s6_points">
-        <item>Use this when the person is unconscious but breathing normally.</item>
+        <item>Use this when the person is unconscious but breathing normally and has a pulse.</item>
         <item>Roll them onto their side, with the head tilted slightly back so the airway stays clear.</item>
         <item>If a neck or spine injury is possible, move them as little as possible and keep the head, neck and body in a straight line.</item>
-        <item>Keep checking their breathing until help arrives. If breathing stops (and, if you are trained, there is no definite pulse in the neck), start CPR (card 5).</item>
+        <item>Keep checking their breathing and pulse until help arrives. If breathing stops or there is no pulse, start CPR (card 5). If you are not sure whether you can feel a pulse, start CPR.</item>
     </string-array>
     <string-array name="bystander_s7_points">
         <item>Press firmly and directly on the wound with a clean cloth or gauze. Keep pressing.</item>
@@ -69,7 +69,7 @@
         <item>A tourniquet should only be used by a trained person, for severe bleeding from an arm or leg.</item>
     </string-array>
     <string-array name="bystander_s8_points">
-        <item>Do NOT remove the helmet from a rider who is awake and breathing. It supports the neck.</item>
+        <item>Do NOT remove the helmet from a rider who is awake, breathing and has a pulse. It supports the neck.</item>
         <item>Remove a helmet only if CPR is needed: two people, one holding the head and neck still.</item>
         <item>Cut a seatbelt only if there is a fire or a risk of drowning.</item>
     </string-array>
