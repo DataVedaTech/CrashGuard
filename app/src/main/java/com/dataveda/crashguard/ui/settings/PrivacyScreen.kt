@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Sensors
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,7 +73,6 @@ fun PrivacyScreen(
     val context = LocalContext.current
     val settings by vm.settings.collectAsState()
     var refreshTick by remember { mutableIntStateOf(0) }
-    var currentLang by remember { mutableStateOf(vm.currentLanguageTag()) }
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -104,36 +100,7 @@ fun PrivacyScreen(
         ) {
             @Suppress("UNUSED_EXPRESSION") refreshTick
 
-            // 1. Language Switcher (English, Hindi, Marathi - Spec 2.14)
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IconBadge(Icons.Default.Language, tint = SafetyTeal, size = 38.dp, iconSize = 20.dp)
-                        Text(stringResource(R.string.privacy_language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        listOf(
-                            "en" to stringResource(R.string.lang_en),
-                            "hi" to stringResource(R.string.lang_hi),
-                            "mr" to stringResource(R.string.lang_mr),
-                        ).forEach { (tag, label) ->
-                            FilterChip(
-                                selected = currentLang == tag,
-                                onClick = {
-                                    currentLang = tag
-                                    vm.setLanguage(tag)
-                                },
-                                label = { Text(label, fontWeight = FontWeight.SemiBold) },
-                            )
-                        }
-                    }
-                }
-            }
+            // Language is chosen once, in the startup setup popup (HomeScreen). No switcher here.
 
             // 2. Opt-in Escalation Settings (SMS fallback & Auto-call 112)
             Card(

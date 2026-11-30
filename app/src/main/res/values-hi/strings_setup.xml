@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startup emergency & insurance setup popup (HomeScreen). -->
+<resources>
+    <string name="setup_title">आपातकालीन और बीमा जानकारी</string>
+    <string name="setup_subtitle">शुरू करने से पहले अपनी आपातकालीन, बीमा और परिवार संपर्क जानकारी जाँच लें।</string>
+    <string name="setup_language">पसंदीदा भाषा</string>
+    <string name="setup_full_name">आपका पूरा नाम *</string>
+    <string name="setup_blood_group">ब्लड ग्रुप * (एक चुनें):</string>
+    <string name="setup_insurance">बीमा कंपनी और पॉलिसी नंबर (वैकल्पिक)</string>
+    <string name="setup_insurance_hint">जैसे Star Health। पॉलिसी नंबर बाद में जोड़ सकते हैं</string>
+    <string name="setup_allergies">एलर्जी / बीमारियाँ (वैकल्पिक)</string>
+    <string name="setup_allergies_hint">जैसे डायबिटीज़, पेनिसिलिन एलर्जी, कोई नहीं</string>
+    <string name="setup_contact_header">मुख्य पारिवारिक आपातकालीन संपर्क *</string>
+    <string name="setup_contact_name">आपातकालीन संपर्क का नाम *</string>
+    <string name="setup_contact_name_hint">जैसे पिता / पति-पत्नी / माँ</string>
+    <string name="setup_contact_phone">आपातकालीन संपर्क फ़ोन (+91...) *</string>
+    <string name="setup_contact_phone_hint">जैसे 9876543210</string>
+    <string name="setup_err_name">कृपया अपना पूरा नाम लिखें।</string>
+    <string name="setup_err_blood">कृपया अपना ब्लड ग्रुप चुनें।</string>
+    <string name="setup_err_contact_name">कृपया आपातकालीन संपर्क का नाम लिखें।</string>
+    <string name="setup_err_contact_phone">कृपया सही 10 अंकों का फ़ोन नंबर लिखें।</string>
+    <string name="setup_save">सेव करें और सुरक्षा चालू करें</string>
+    <string name="setup_saved_toast">आपातकालीन जानकारी सेव हो गई</string>
+</resources>

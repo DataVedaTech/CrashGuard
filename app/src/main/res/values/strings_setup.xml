@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startup emergency & insurance setup popup (HomeScreen). -->
+<resources>
+    <string name="setup_title">Emergency &amp; Insurance Setup</string>
+    <string name="setup_subtitle">Please check your emergency, insurance &amp; family contact details before you start.</string>
+    <string name="setup_language">Preferred language</string>
+    <string name="setup_full_name">Your Full Name *</string>
+    <string name="setup_blood_group">Blood Group * (select one):</string>
+    <string name="setup_insurance">Insurance Provider &amp; Policy No. (optional)</string>
+    <string name="setup_insurance_hint">e.g. Star Health. Policy no. can be added later</string>
+    <string name="setup_allergies">Allergies / Medical Conditions (optional)</string>
+    <string name="setup_allergies_hint">e.g. Diabetes, Penicillin allergy, None</string>
+    <string name="setup_contact_header">Primary Family Emergency Contact *</string>
+    <string name="setup_contact_name">Emergency Contact Name *</string>
+    <string name="setup_contact_name_hint">e.g. Father / Spouse / Mother</string>
+    <string name="setup_contact_phone">Emergency Contact Phone (+91...) *</string>
+    <string name="setup_contact_phone_hint">e.g. 9876543210</string>
+    <string name="setup_err_name">Please enter your full name.</string>
+    <string name="setup_err_blood">Please select your blood group.</string>
+    <string name="setup_err_contact_name">Please enter the emergency contact’s name.</string>
+    <string name="setup_err_contact_phone">Please enter a valid 10-digit phone number.</string>
+    <string name="setup_save">Save &amp; Activate Protection</string>
+    <string name="setup_saved_toast">Emergency details saved</string>
+</resources>

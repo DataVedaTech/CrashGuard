@@ -84,6 +84,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -174,17 +175,19 @@ fun HomeScreen(
     // =========================================================================
     if (!mandatoryPopupDismissed) {
         val primaryContact = contacts.firstOrNull { it.isPrimary } ?: contacts.firstOrNull()
-        var fullName by remember(profile.name) { mutableStateOf(profile.name) }
-        var bloodGroup by remember(profile.bloodGroup) { mutableStateOf(profile.bloodGroup) }
-        var insuranceDetails by remember(profile.insurance) { mutableStateOf(profile.insurance) }
-        var allergiesConditions by remember(profile.allergies, profile.conditions) {
+        // rememberSaveable: picking a language recreates the activity; typed values must survive it.
+        var fullName by rememberSaveable(profile.name) { mutableStateOf(profile.name) }
+        var bloodGroup by rememberSaveable(profile.bloodGroup) { mutableStateOf(profile.bloodGroup) }
+        var insuranceDetails by rememberSaveable(profile.insurance) { mutableStateOf(profile.insurance) }
+        var allergiesConditions by rememberSaveable(profile.allergies, profile.conditions) {
             mutableStateOf(
                 listOf(profile.allergies, profile.conditions).filter { it.isNotBlank() }.joinToString(", ")
             )
         }
-        var contactName by remember(primaryContact?.name) { mutableStateOf(primaryContact?.name.orEmpty()) }
-        var contactPhone by remember(primaryContact?.phone) { mutableStateOf(primaryContact?.phone.orEmpty()) }
-        var validationError by remember { mutableStateOf<String?>(null) }
+        var contactName by rememberSaveable(primaryContact?.name) { mutableStateOf(primaryContact?.name.orEmpty()) }
+        var contactPhone by rememberSaveable(primaryContact?.phone) { mutableStateOf(primaryContact?.phone.orEmpty()) }
+        var validationError by rememberSaveable { mutableStateOf<Int?>(null) }
+        var selectedLanguage by remember { mutableStateOf(vm.currentLanguageTag()) }
 
         val bloodGroups = listOf("O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-")
 
@@ -204,13 +207,13 @@ fun HomeScreen(
                                 .background(Color.White),
                         )
                         Text(
-                            text = "Mandatory Emergency & Insurance Setup",
+                            text = stringResource(R.string.setup_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                         )
                     }
                     Text(
-                        text = "Please verify your mandatory emergency, insurance & family contact details before proceeding.",
+                        text = stringResource(R.string.setup_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -223,7 +226,7 @@ fun HomeScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    validationError?.let { err ->
+                    validationError?.let { errRes ->
                         Surface(
                             color = EmergencyRed.copy(alpha = 0.15f),
                             shape = RoundedCornerShape(10.dp),
@@ -231,7 +234,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = err,
+                                text = stringResource(errRes),
                                 color = EmergencyRed,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
@@ -240,16 +243,45 @@ fun HomeScreen(
                         }
                     }
 
+                    // Preferred language: chosen here at startup only (no language setting elsewhere).
+                    Text(
+                        text = stringResource(R.string.setup_language),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf(
+                            "en" to stringResource(R.string.lang_en),
+                            "hi" to stringResource(R.string.lang_hi),
+                            "mr" to stringResource(R.string.lang_mr),
+                        ).forEach { (tag, label) ->
+                            FilterChip(
+                                selected = selectedLanguage == tag,
+                                onClick = {
+                                    if (selectedLanguage != tag) {
+                                        selectedLanguage = tag
+                                        vm.setLanguage(tag) // persisted by AppCompat (autoStoreLocales)
+                                    }
+                                },
+                                label = { Text(label, fontWeight = FontWeight.SemiBold) },
+                            )
+                        }
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+
                     OutlinedTextField(
                         value = fullName,
                         onValueChange = { fullName = it; validationError = null },
-                        label = { Text("Your Full Name *") },
+                        label = { Text(stringResource(R.string.setup_full_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
                     Text(
-                        text = "Blood Group * (Select one):",
+                        text = stringResource(R.string.setup_blood_group),
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                     )
@@ -269,8 +301,8 @@ fun HomeScreen(
                     OutlinedTextField(
                         value = insuranceDetails,
                         onValueChange = { insuranceDetails = it; validationError = null },
-                        label = { Text("Motor / Health Insurance Provider & Policy No. *") },
-                        placeholder = { Text("e.g. Star Health / ICICI Lombard #POL12345") },
+                        label = { Text(stringResource(R.string.setup_insurance)) },
+                        placeholder = { Text(stringResource(R.string.setup_insurance_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -278,15 +310,15 @@ fun HomeScreen(
                     OutlinedTextField(
                         value = allergiesConditions,
                         onValueChange = { allergiesConditions = it },
-                        label = { Text("Allergies / Medical Conditions (Optional)") },
-                        placeholder = { Text("e.g. Diabetes, Penicillin allergy, None") },
+                        label = { Text(stringResource(R.string.setup_allergies)) },
+                        placeholder = { Text(stringResource(R.string.setup_allergies_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     Text(
-                        text = "Primary Family Emergency Contact *",
+                        text = stringResource(R.string.setup_contact_header),
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 13.sp,
                         color = SafetyTeal,
@@ -295,8 +327,8 @@ fun HomeScreen(
                     OutlinedTextField(
                         value = contactName,
                         onValueChange = { contactName = it; validationError = null },
-                        label = { Text("Emergency Contact Name *") },
-                        placeholder = { Text("e.g. Father / Spouse / Mother") },
+                        label = { Text(stringResource(R.string.setup_contact_name)) },
+                        placeholder = { Text(stringResource(R.string.setup_contact_name_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -304,8 +336,8 @@ fun HomeScreen(
                     OutlinedTextField(
                         value = contactPhone,
                         onValueChange = { contactPhone = it; validationError = null },
-                        label = { Text("Emergency Contact Phone (+91...) *") },
-                        placeholder = { Text("e.g. 9876543210") },
+                        label = { Text(stringResource(R.string.setup_contact_phone)) },
+                        placeholder = { Text(stringResource(R.string.setup_contact_phone_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -315,12 +347,12 @@ fun HomeScreen(
                 Button(
                     onClick = {
                         when {
-                            fullName.isBlank() -> validationError = "Please enter your Full Name."
-                            bloodGroup.isBlank() -> validationError = "Please select your Blood Group."
-                            insuranceDetails.isBlank() -> validationError = "Please enter your Insurance Details (or 'NA' if none)."
-                            contactName.isBlank() -> validationError = "Please enter your Primary Emergency Contact Name."
+                            fullName.isBlank() -> validationError = R.string.setup_err_name
+                            bloodGroup.isBlank() -> validationError = R.string.setup_err_blood
+                            // Insurance / policy number is optional: many users don't have it handy.
+                            contactName.isBlank() -> validationError = R.string.setup_err_contact_name
                             contactPhone.filter { it.isDigit() }.length < 10 ->
-                                validationError = "Please enter a valid 10-digit Emergency Contact Phone Number."
+                                validationError = R.string.setup_err_contact_phone
                             else -> {
                                 vm.saveProfile(
                                     profile.copy(
@@ -341,7 +373,7 @@ fun HomeScreen(
                                     permLauncher.launch(missingPerms.toTypedArray())
                                 }
                                 vm.dismissMandatoryPopupForSession()
-                                Toast.makeText(context, "Emergency & Insurance details verified", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.setup_saved_toast), Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -349,7 +381,7 @@ fun HomeScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                 ) {
-                    Text("Save & Activate Protection", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(stringResource(R.string.setup_save), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
             },
         )
@@ -506,7 +538,6 @@ fun HomeScreen(
                         NavigationDrawerItem(
                             icon = { Icon(Icons.Default.PrivacyTip, contentDescription = null) },
                             label = { Text(stringResource(R.string.home_privacy), fontWeight = FontWeight.SemiBold) },
-                            badge = { StatusPill(text = vm.currentLanguageTag().uppercase(Locale.US), color = SafetyTeal) },
                             selected = false,
                             onClick = {
                                 scope.launch { drawerState.close() }
